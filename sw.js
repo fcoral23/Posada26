@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'posada-v13-2026-12-18';
+const CACHE = 'posada-v21-2026-12-19';
 const ASSETS = ['./', 'index.html', 'manifest.json', 'icon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

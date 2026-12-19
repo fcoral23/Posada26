@@ -91,6 +91,8 @@ html,body{height:100%;overflow:hidden}header{padding:6px 14px}#hostWrap{width:64
 .vcard.big{position:fixed;inset:4vh 6vw;z-index:60;height:auto}
 .vcard.big .vface{font-size:22px}.vcard.big .vback p{font-size:20px;line-height:1.5}
 </style>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 </head>
 <body>
 <header>
@@ -1847,6 +1849,57 @@ function deal15(){
 $('dealVirgins').onclick=deal15;
 const oldShow15=showStep;
 showStep=function(n){oldShow15(n);if(n===5)deal15()};
+</script>
+
+
+<script>
+/* v18 bingo cartón siempre */
+function ensureBingo(){if(!$('bingo').children.length&&participants.length)startLoteriaTurns()}
+setInterval(()=>{const card=$('bingo').closest('.card');
+ if(card&&card.parentElement.classList.contains('on'))ensureBingo()},700);
+ensureBingo();
+</script>
+
+<script>
+/* v19 reno original, layout v16 sin imagen */
+$('confetti').querySelectorAll('span').forEach(e=>{if(!e.textContent)e.remove()});
+const st19=document.createElement('style');
+st19.textContent='#chat{max-height:42vh!important}'
+ +'#bingo button{min-height:7.7vh!important;font-size:34px}'
+ +'#qModal .modalBox{width:94vw;max-height:62vh;overflow:hidden}'
+ +'#qText{font-size:26px!important;line-height:1.45!important}'
+ +'.vcard{height:13vh!important}';
+document.head.appendChild(st19);
+const bingoCard19=$('drawBingo').closest('.card');
+const h219=bingoCard19.querySelector('h2');h219.style.display='inline-block';
+['drawBingo','newBingo'].forEach(id=>{const b=$(id);b.style.float='right';b.style.marginLeft='8px';h219.after(b)});
+setInterval(()=>{const q=$('triviaQ');if(q)q.textContent=q.textContent.replace(/^[^:]{1,30}: /,'')},600);
+</script>
+
+<script>
+/* v20 celebración a la derecha, bingo pegado al título sin turno */
+const celebBtn20=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Celebración final'));
+const virginH2=$('vcards').closest('.card').querySelector('h2');
+if(celebBtn20&&virginH2){virginH2.style.display='inline-block';
+ celebBtn20.style.float='right';virginH2.after(celebBtn20)}
+const st20=document.createElement('style');
+st20.textContent='#bingo{margin-top:0}#bingoCall{font-size:26px;margin:2px 0}'
+ +'#bingo button{min-height:6.8vh!important}';
+document.head.appendChild(st20);
+setInterval(()=>{const c=$('bingoCall');
+ if(c&&c.textContent.startsWith('Turno de'))c.textContent='Pulsa Comenzar'},400);
+</script>
+
+<script>
+/* v21 bingo arriba completo, canto junto al título */
+const bingoH2=$('bingo').closest('.card').querySelector('h2');
+const call=$('bingoCall');
+call.style.cssText='display:inline-block;font-size:26px;margin-left:24px;vertical-align:middle';
+bingoH2.after(call);
+const st21=document.createElement('style');
+st21.textContent='#bingo{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}'
+ +'#bingo button{min-height:9.5vh!important;height:9.5vh;font-size:38px;padding:2px}';
+document.head.appendChild(st21);
 </script>
 </body>
 </html>
