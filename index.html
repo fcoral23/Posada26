@@ -1320,6 +1320,8 @@ $('dealVirgins').onclick=()=>{
    if(d.classList.contains('big')){d.classList.remove('big');return}
    if(allFound){d.classList.add('flip','big');
     d.querySelector('.who').textContent=deal?'Para '+deal.p:'Sin asignar';
+    d.querySelector('.pray').textContent='«'+v[1]+'»';
+    d.querySelector('.care').textContent='✨ '+v[2];
     d.querySelector('.why').textContent=deal?deal.why:'';return}
    if(d.dataset.state==='0'){
     d.dataset.state='1';d.classList.add('flip');
@@ -1715,8 +1717,6 @@ hitPinata=function(){
  const p=$('pinata');if(!p)return;
  p.textContent='🪅';p.style.transform='rotate('+(pinataHits%2?8:-8)+'deg)';
  p.style.fontSize=(130+Math.floor(pinataHits/pinataNeed*3)*30)+'px';
- const msg=document.createElement('div');msg.textContent='¡Golpe '+pinataHits+'!';
- p.after(msg);setTimeout(()=>msg.remove(),700);
  if(pinataHits>=pinataNeed)breakPinata2()};
 /* intercambio: lista grande, fin 10-15, pausa/continuar */
 let giftEndRound=10+Math.floor(Math.random()*6),giftPaused=false;
@@ -1741,22 +1741,112 @@ st13.textContent='.vback{justify-content:center;text-align:center;overflow:hidde
  +'.vcard.big .vback h3{font-size:44px}'
  +'.vback p{font-size:15px;line-height:1.35}';
 document.head.appendChild(st13);
-/* celebración final */
+/* lista final del intercambio en letra grande, como las instrucciones */
+$('giftInstr').style.fontSize='30px';$('giftInstr').style.lineHeight='1.6';
+/* celebración final: confetti y serpentines cayendo, carita de Rodolfo
+   (el SVG de los mensajes) bailando en medio; botón solo tras encontrar
+   todas las tarjetas de vírgenes */
+const stCeleb=document.createElement('style');
+stCeleb.textContent='@keyframes confettiFall{0%{transform:translateY(-12vh) rotate(0deg)}'
+ +'100%{transform:translateY(78vh) rotate(560deg)}}'
+ +'@keyframes ribbonSway{0%{transform:translateY(-14vh) rotate(-24deg)}'
+ +'50%{transform:translateY(32vh) rotate(24deg)}'
+ +'100%{transform:translateY(78vh) rotate(-24deg)}}';
+document.head.appendChild(stCeleb);
 const celeb=document.createElement('section');celeb.id='celebView';celeb.className='view';
 celeb.innerHTML='<div class="card" style="text-align:center;position:relative;overflow:hidden;min-height:70vh">'
- +'<div id="confetti" style="position:absolute;inset:0;pointer-events:none;font-size:34px"></div>'
- +'<h2 style="font-size:48px">🎉 ¡Feliz posada! 🎉</h2>'
- +'<div id="rodolfoDance" style="font-size:150px;animation:bounce .45s ease-in-out infinite alternate">🦌</div>'
- +'<p style="font-size:30px">Gracias por celebrar juntos. ¡Que tengan una muy feliz Navidad!</p></div>';
+ +'<div id="confetti" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div>'
+ +'<h2 style="font-size:48px;position:relative">🎉 ¡Feliz posada! 🎉</h2>'
+ +'<div id="rodolfoDance" style="position:relative;animation:bounce .45s ease-in-out infinite alternate"></div>'
+ +'<p style="font-size:30px;position:relative">Gracias por celebrar juntos. ¡Que tengan una muy feliz Navidad!</p></div>';
 document.querySelector('main').appendChild(celeb);
-const conf=$('confetti');let confettiTxt='';
-for(let i=0;i<60;i++)confettiTxt+='🎊🎉✨🎈'[i%4]+' ';
-conf.textContent=confettiTxt;
+const danceSvg=hostWrap.querySelector('svg').cloneNode(true);
+danceSvg.style.width='210px';danceSvg.style.height='210px';
+$('rodolfoDance').appendChild(danceSvg);
+const conf=$('confetti');
+const confettiIcons=['🎊','🎉','✨','🎈','⭐'];
+const ribbonColors=['#fbbf24','#ef4444','#22c55e','#38bdf8','#f472b6'];
+for(let i=0;i<70;i++){
+ const piece=document.createElement('span');
+ if(i%3===0){ /* serpentina: tira de color que se balancea al caer */
+  piece.style.cssText='position:absolute;top:0;width:8px;height:74px;border-radius:4px;'
+   +'background:'+ribbonColors[i%ribbonColors.length]+';left:'+(i*97%100)+'%;'
+   +'animation:ribbonSway '+(3.2+(i%7)*.45)+'s linear '+(-(i%11)*.55)+'s infinite';
+ }else{
+  piece.textContent=confettiIcons[i%confettiIcons.length];
+  piece.style.cssText='position:absolute;top:0;font-size:'+(24+(i%4)*8)+'px;left:'
+   +(i*89%100)+'%;animation:confettiFall '+(2.8+(i%8)*.4)+'s linear '
+   +(-(i%13)*.5)+'s infinite';
+ }
+ conf.appendChild(piece)}
 const celebBtn=document.createElement('button');celebBtn.className='btn gold';
 celebBtn.textContent='🎉 Celebración final';celebBtn.style.fontSize='26px';
+celebBtn.style.display='none';
 $('dealVirgins').after(celebBtn);
+setInterval(()=>{if(virginDeal.length&&virginFound.size>=virginDeal.length)
+ celebBtn.style.display=''},500);
 celebBtn.onclick=()=>{document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
  celeb.classList.add('on');setMood('contento','¡a celebrar!')};
+</script>
+
+<script>
+/* v15 */
+document.querySelector('header').style.display='none';
+document.body.style.paddingTop='64px';
+['dealVirgins','printVirgins','saveVirgins'].forEach(id=>{const e=$(id);if(e)e.style.display='none'});
+const st15=document.createElement('style');
+st15.textContent='.vcards{grid-template-columns:repeat(6,1fr);gap:6px}'
+ +'.vcard{height:15.5vh!important;min-height:0}'
+ +'.vface{padding:6px}.vfront{font-size:17px}'
+ +'#chat{max-height:52vh;overflow-y:auto}'
+ +'#bingo button{min-height:11vh!important;font-size:40px}'
+ +'main{height:calc(100vh - 150px)}';
+document.head.appendChild(st15);
+/* intercambio: al finalizar solo bloque de arriba */
+const oldGiftEnd=$('giftEnd').onclick;
+$('giftEnd').onclick=()=>{oldGiftEnd();$('giftState').innerHTML=''};
+/* vírgenes: click = cartón grande o X roja */
+let virginFound15=new Set();
+function bigVirgin(v,deal){
+ const m=$('qModal');
+ $('qWho').textContent=v[0];$('qWho').style.fontSize='46px';
+ $('qText').innerHTML=(deal?'<b style="color:#b45309">Para '+deal.p+'</b><br><br>':'')
+  +'«'+v[1]+'»<br><br>✨ '+v[2]+(deal?'<br><br>'+deal.why:'');
+ $('qText').style.fontSize='30px';$('qText').style.lineHeight='1.6';
+ $('qProg').textContent='';
+ const box=$('qOpts');box.innerHTML='';
+ const b=document.createElement('button');b.textContent='Cerrar';b.className='btn gold';
+ b.style.fontSize='26px';b.onclick=()=>m.classList.remove('on');
+ box.appendChild(b);m.classList.add('on')}
+function deal15(){
+ const names=participants.map(p=>p.name);if(!names.length)return;
+ const people=names.map(name=>participants.find(p=>p.name===name)||{name,answers:{}});
+ virginDeal=assignVirgins(people,VIRGINS,VIRGIN_PROFILES);
+ virginFound15=new Set();virginFound=new Set();
+ const byVirgin={};virginDeal.forEach(d=>byVirgin[d.v[0]]=d);
+ const box=$('vcards');box.innerHTML='';
+ VIRGINS.forEach(v=>{
+  const deal=byVirgin[v[0]];
+  const d=document.createElement('div');d.className='vcard';
+  d.innerHTML='<div class="vinner"><div class="vface vfront"><div>🕊️</div><b></b><div class="vwho"></div></div></div>';
+  d.querySelector('b').textContent=v[0];
+  d.onclick=()=>{
+   const allFound=virginFound15.size>=virginDeal.length;
+   if(deal){virginFound15.add(deal.p);virginFound.add(deal.p);
+    d.querySelector('.vwho').textContent=deal.p;
+    d.querySelector('.vwho').style.cssText='color:#fbbf24;font-weight:800;font-size:18px';
+    bigVirgin(v,deal)}
+   else if(allFound)bigVirgin(v,null);
+   else{const x=document.createElement('div');x.textContent='✖';
+    x.style.cssText='position:absolute;inset:0;display:grid;place-items:center;font-size:80px;color:#dc2626;font-weight:900';
+    d.style.position='relative';d.appendChild(x);
+    setTimeout(()=>x.remove(),1200)}
+   $('virginList').textContent='Encontradas '+virginFound15.size+' de '+virginDeal.length+'.'};
+  box.appendChild(d)});
+ $('virginList').textContent='Toquen cualquier tarjeta. Encontradas 0 de '+virginDeal.length+'.'}
+$('dealVirgins').onclick=deal15;
+const oldShow15=showStep;
+showStep=function(n){oldShow15(n);if(n===5)deal15()};
 </script>
 </body>
 </html>
