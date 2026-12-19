@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14532d">
+<title>Posada Familiar</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:#0f2e1d;color:#fdf6e3;min-height:100vh}
+header{display:flex;align-items:center;gap:16px;padding:14px 20px;background:linear-gradient(135deg,#14532d,#7f1d1d);position:sticky;top:0;z-index:5}
+#hostWrap{position:relative;width:104px;height:104px;flex:0 0 auto;background:#fdf6e3;border-radius:24px;display:grid;place-items:center}
+#hostWrap svg{width:96px;height:96px}
+#symbol{position:absolute;top:2px;right:8px;font-size:26px}
+.mood-contento svg{animation:bounce .45s ease-in-out infinite alternate}
+.mood-pensando svg{animation:sway 1s ease-in-out infinite alternate}
+.mood-sorpresa svg{animation:shake .15s ease-in-out 6 alternate}
+.mood-triste svg{transform:translateY(4px) rotate(-3deg)}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@keyframes shake{from{transform:translateX(-2px) scale(1.05)}to{transform:translateX(2px) scale(1.05)}}
+h1{margin:0;font-size:clamp(24px,4vw,40px)} #state{opacity:.85;font-size:17px}
+nav{display:flex;gap:10px;padding:12px 16px;flex-wrap:wrap}
+nav button,.btn{background:#b91c1c;color:#fff;border:0;border-radius:14px;padding:14px 20px;font-size:19px;font-weight:600;cursor:pointer}
+nav button.alt,.btn.alt{background:#166534}.btn.gold{background:#b45309}.btn:disabled{opacity:.45}
+main{padding:0 16px 32px;max-width:1100px;margin:auto}
+.view{display:none}.view.on{display:block}
+.card{background:#173d27;border:2px solid #2f6b45;border-radius:20px;padding:20px;margin:14px 0}
+#chat{height:46vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:6px}
+.row{display:flex}.row.me{justify-content:flex-end}
+.bubble{max-width:78%;padding:13px 17px;border-radius:18px;font-size:20px;line-height:1.35;background:#fdf6e3;color:#1c1917}
+.me .bubble{background:#bbf7d0}
+#askRow,.askRow{display:flex;gap:10px;margin-top:12px}
+#q,#participantName{flex:1;font-size:21px;padding:15px;border-radius:14px;border:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chips button{background:#14532d;color:#fdf6e3;border:1px solid #4ade80;border-radius:999px;padding:10px 15px;font-size:16px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.big{font-size:26px;line-height:1.35;min-height:70px}
+#wheel{width:250px;height:250px;margin:14px auto;border-radius:50%;border:10px solid #fbbf24;display:grid;place-items:center;text-align:center;padding:24px;font-size:21px;font-weight:700;background:conic-gradient(#b91c1c 0 45deg,#166534 45deg 90deg,#b45309 90deg 135deg,#14532d 135deg 180deg,#991b1b 180deg 225deg,#15803d 225deg 270deg,#92400e 270deg 315deg,#065f46 315deg 360deg);transition:transform 3.2s cubic-bezier(.12,.8,.08,1)}
+#wheel span{background:#fdf6e3;color:#1c1917;border-radius:14px;padding:10px}
+.opts{display:grid;gap:10px;margin-top:12px}.opts button{font-size:20px;padding:15px;border-radius:14px;border:2px solid #4ade80;background:#0f2e1d;color:#fdf6e3;cursor:pointer;text-align:left}
+#bingo{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:12px}
+#bingo button{min-height:74px;font-size:16px;border-radius:12px;border:2px solid #fbbf24;background:#fdf6e3;color:#1c1917;cursor:pointer;padding:5px}
+#bingo button.mark{background:#b91c1c;color:#fff}
+#count{font-size:130px;text-align:center;font-weight:800;line-height:1.1}
+select,input[type=number]{font-size:20px;padding:12px;border-radius:12px}
+label{font-size:18px} audio{width:100%;margin:8px 0}
+textarea{width:100%;font-size:19px;padding:13px;border-radius:14px;border:0;min-height:110px}
+.vcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:14px}
+.vcard{perspective:800px;min-height:300px;cursor:pointer}
+.vinner{position:relative;width:100%;height:100%;min-height:300px;transition:transform .8s;transform-style:preserve-3d}
+.vcard.flip .vinner{transform:rotateY(180deg)}
+.vface{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;padding:20px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.vfront{background:linear-gradient(160deg,#7f1d1d,#14532d);border:2px solid #fbbf24;font-size:24px}
+.vback{background:#fdf6e3;color:#44403c;transform:rotateY(180deg);border:2px solid #b45309}
+.vback h3{color:#7f1d1d;margin:4px 0}.vback p{font-size:17px;line-height:1.45}
+@media print{body>*{display:none}#printArea{display:block!important;color:#000}}
+.small{opacity:.85;font-size:16px;line-height:1.4}
+#stepBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 16px;padding:12px 16px;background:#7f1d1d;border:2px solid #fbbf24;border-radius:16px;font-size:19px}
+#stepBar b{flex:1;min-width:220px}.stepDots{display:flex;gap:6px}.stepDots span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#14532d;border:2px solid #4ade80;font-weight:700}
+.stepDots span.on{background:#fbbf24;color:#1c1917}.stepDots span.done{background:#166534;color:#bbf7d0}
+.participantRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#0f2e1d;border:1px solid #2f6b45;border-radius:14px;padding:12px;margin:8px 0;font-size:20px}
+.participantRow b{flex:1}.profileBox{border-color:#fbbf24}.profileQ{font-size:23px;line-height:1.35;margin:12px 0}
+.profileOpts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.profileOpts button{font-size:19px;padding:15px;border-radius:14px;border:2px solid #4ade80;background:#0f2e1d;color:#fdf6e3;cursor:pointer;text-align:left}
+.profileOpts button.sel{background:#b45309;border-color:#fbbf24;color:#fff}
+.why{font-style:italic}
+.verse{font-size:clamp(26px,4.5vw,40px);line-height:1.5;text-align:center;white-space:pre-line;padding:22px;border-radius:18px;background:#0f2e1d;border:2px solid #fbbf24}
+.verse.afuera{border-color:#4ade80}.verse.adentro{border-color:#fbbf24}.verse.todos{border-color:#f472b6}
+.sideBtn.sel{background:#b45309!important;border-color:#fbbf24!important;color:#fff!important}
+
+html,body{height:100%;overflow:hidden}header{padding:6px 14px}#hostWrap{width:64px;height:64px}#hostWrap svg{width:58px;height:58px}h1{font-size:24px}nav{display:none}
+#stepBar{margin:6px 10px;padding:7px 10px;font-size:16px}main{height:calc(100vh - 150px);padding:0 10px;overflow:hidden}
+.view.on{display:block;height:100%}.card{height:100%;margin:0;padding:14px;overflow:hidden}.grid{display:block;height:100%}
+.gameScreen{display:none;height:100%}.gameScreen.on{display:block}.gameScreen .card{height:100%}
+#chat{height:52vh}.verse{font-size:30px;padding:14px}#wheel{width:min(46vh,340px);height:min(46vh,340px);cursor:pointer;margin:8px auto}
+#bingo button{min-height:74px;font-size:44px}#count{font-size:90px}
+#qModal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;place-items:center;z-index:50}
+#qModal.on{display:grid}.qCard{background:#173d27;border:3px solid #fbbf24;border-radius:22px;padding:26px;width:min(760px,92vw);max-height:92vh}
+.qCard h2{margin-top:0}.giftBox{display:inline-block;margin:10px;padding:18px;border-radius:14px;background:#b91c1c;font-size:22px;animation:fall 1s ease both}
+@keyframes fall{from{transform:translateY(-160px) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+#pinata{font-size:120px;text-align:center;cursor:pointer}
+
+.vcards{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.vcard{min-height:0;height:19vh}.vinner{min-height:0;height:100%}
+.vface{padding:8px;font-size:15px}.vback p{font-size:13px;line-height:1.3}
+.vcard.big{position:fixed;inset:4vh 6vw;z-index:60;height:auto}
+.vcard.big .vface{font-size:22px}.vcard.big .vback p{font-size:20px;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+<div id="hostWrap" class="mood-idle">
+<svg viewBox="0 0 100 100" aria-label="Reno anfitrión">
+<path d="M28 30 q-14-16-6-26 M28 30 q-16-4-20-16 M72 30 q14-16 6-26 M72 30 q16-4 20-16" stroke="#92400e" stroke-width="5" fill="none" stroke-linecap="round"/>
+<ellipse cx="50" cy="56" rx="29" ry="31" fill="#b07a45"/>
+<ellipse cx="50" cy="70" rx="18" ry="15" fill="#e8c39a"/>
+<path d="M24 36 q26-20 52 0 l-5 8 q-21-11-42 0z" fill="#b91c1c"/><circle cx="76" cy="30" r="7" fill="#fdf6e3"/>
+<circle cx="38" cy="52" r="5" fill="#1c1917"/><circle cx="62" cy="52" r="5" fill="#1c1917"/>
+<circle cx="50" cy="66" r="7" fill="#dc2626"/>
+<path id="mouth" d="M40 78 q10 8 20 0" stroke="#5b3413" stroke-width="3" fill="none" stroke-linecap="round"/>
+<ellipse id="blush1" cx="29" cy="64" rx="6" ry="4" fill="#f2a0a0" opacity="0"/><ellipse id="blush2" cx="71" cy="64" rx="6" ry="4" fill="#f2a0a0" opacity="0"/>
+</svg><div id="symbol"></div></div>
+<div><h1>🎄 Posada Familiar</h1><div id="state">Rodolfo, su anfitrión · listo para la fiesta</div>
+<input type="checkbox" id="tts" style="display:none"></div>
+</header>
+<nav>
+<button data-view="registerView">📝 1. Inscripción</button>
+<button data-view="chatView" class="alt">💬 2. Charla con Rodolfo</button>
+<button data-view="peregrinosView" class="alt">🕯️ 3. Canto de peregrinos</button>
+<button data-view="gamesView" class="alt">🎲 4. Juegos</button>
+<button data-view="audioView" class="alt">🎙️ Audios de la familia</button>
+<button data-view="giftView" class="alt">🎁 5. Intercambio</button>
+<button data-view="virginView" class="alt">🕊️ 6. Tarjetas de vírgenes</button>
+</nav>
+<div id="stepBar"><div class="stepDots" id="stepDots"></div><b id="stepLabel"></b>
+<button class="btn alt" id="stepPrev">← Anterior</button>
+<button class="btn" id="stepNext">Siguiente →</button>
+<button class="btn gold" id="stepSkip">Saltar paso</button></div>
+<main>
+<section id="registerView" class="view on"><div class="card">
+<button class="btn gold" id="startFlowTop" style="width:100%;font-size:24px;margin-bottom:12px">Empezar la posada →</button><h2>📝 Inscripción de la posada</h2>
+<p class="small">Registren a cada participante. Durante las actividades cada quien responderá tocando alternativas —sin escribir—.</p>
+<div class="askRow"><input id="participantName" placeholder="Nombre del participante" autocomplete="off"><button class="btn" id="addParticipant">Añadir</button></div>
+<div id="participantList"></div>
+<p class="small" id="participantMsg">Añadan al menos a una persona para empezar.</p>
+
+</div></section>
+
+<section id="chatView" class="view"><div class="card">
+<div id="chat"></div>
+<div class="chips" id="rodolfoBtns"></div>
+
+</div></section>
+
+<section id="peregrinosView" class="view"><div class="card">
+<h2>🕯️ Canto de los peregrinos — pedir posada</h2>
+
+<div id="sidePick"><div id="sideList"></div><button class="btn gold" id="toCanto" style="width:100%;font-size:22px;margin-top:10px">Ir al canto →</button></div><div id="cantoScreen" style="display:none">
+<p class="small" id="sideCount"></p>
+<div class="chips">
+<button id="verseStart">▶ Empezar el canto</button>
+<button id="verseNext">⏭️ Siguiente estrofa</button>
+<button id="verseRestart">↺ Reiniciar</button>
+<input type="checkbox" id="verseMelody" style="display:none">
+<input type="checkbox" id="verseVoice" style="display:none">
+</div>
+<div class="big" id="verseWho" style="text-align:center"></div>
+<div class="verse" id="verseTxt">Elijan lados y toquen «Empezar el canto».</div>
+<p class="small" id="verseMsg"></p><button class="btn alt" id="backSides">← Cambiar lados</button></div></div></section>
+
+<section id="gamesView" class="view"><div class="grid">
+<div class="card"><h2>🎡 Ruleta de retos</h2><div id="wheel"><span id="wheelTxt">¡Gírame!</span></div>
+<button class="btn gold" id="spin">Girar la ruleta</button>
+<p class="small">¿A quién le tocó el reto?</p>
+<div class="chips" id="spinNames"></div><div class="chips"><select id="spinWho" style="display:none"></select>
+<button id="spinAccept">💪 ¡Lo acepto!</button><button id="spinPass">🙈 Paso</button></div></div>
+
+<div class="card"><h2>🧠 Trivia navideña</h2><div class="big" id="triviaQ"></div><div class="opts" id="triviaOpts"></div>
+<div class="chips" id="triviaNames"></div><select id="triviaWho" style="display:none"></select><p class="small" id="triviaScore"></p><button class="btn alt" id="triviaNext">Siguiente pregunta</button></div>
+
+<div class="card"><h2>🎵 Adivina el villancico</h2><p class="small">Escucha la melodía y elige cuál es.</p>
+<button class="btn" id="playCarol">▶ Escuchar melodía</button><div class="opts" id="carolOpts"></div>
+<p class="small" id="carolMsg"></p><button class="btn alt" id="carolNext">Otro villancico</button></div>
+
+<div class="card"><h2>🫘 Lotería / bingo navideño</h2>
+<button class="btn gold" id="drawBingo">Cantar una carta</button> <button class="btn alt" id="newBingo">Cartón nuevo</button>
+<div class="big" id="bingoCall">Toca «Cantar una carta»</div><div id="bingo"></div><p class="small" id="bingoMsg"></p></div>
+
+<div class="card"><h2>🪅 Cuenta regresiva para la piñata</h2>
+<input type="number" id="secs" value="10" style="display:none">
+<div id="count">10</div><button class="btn" id="startCount">¡A romper la piñata!</button></div>
+
+<div class="card"><h2>🥂 Generador de brindis</h2>
+<label>Para: <input id="toastName" placeholder="nombre (opcional)" style="font-size:19px;padding:11px;border-radius:12px;border:0"></label>
+<div class="big" id="toastTxt"></div><button class="btn gold" id="makeToast">Generar brindis</button></div>
+</div></section>
+
+<section id="audioView" class="view"><div class="card">
+<h2>🎙️ Audios de la familia</h2>
+<p class="small">Carga explicaciones, saludos o villancicos grabados en este iPad. Quedan guardados en el dispositivo y suenan sin conexión.</p>
+<input type="file" id="audioFiles" accept="audio/*" multiple>
+<div id="audioList"></div>
+</div></section>
+<section id="giftView" class="view"><div class="card">
+<h2>🎁 Intercambio de regalos dirigido</h2>
+
+<label style="display:none">Participantes</label>
+<textarea style="display:none" id="giftNames" placeholder="Ana&#10;Luis&#10;María&#10;Pedro"></textarea>
+<div class="chips">
+<button id="giftStart">▶ Empezar el intercambio</button>
+<button id="giftRound">🎲 Siguiente instrucción</button>
+<button id="giftMusic">🎵 Música: apagada</button>
+<button id="giftEnd">🏁 Terminar y repartir</button></div>
+<div class="big" id="giftInstr">Con los participantes inscritos, a empezar.</div>
+<p class="small" id="giftState"></p>
+</div></section>
+
+<section id="virginView" class="view"><div class="card">
+<h2>🕊️ Tarjetas de vírgenes</h2>
+<p class="small">Como el año pasado, cada quien recibe una advocación que lo acompañará durante el año. Cada quien recibirá la suya al final de la posada.</p>
+
+<label style="display:none">Participantes</label>
+<textarea style="display:none" id="virginNames" placeholder="Ana&#10;Luis&#10;María&#10;Pedro"></textarea>
+<div class="chips">
+<button id="dealVirgins">🕊️ Repartir tarjetas</button>
+<button id="printVirgins">🖨️ Imprimir / guardar lista</button>
+<button id="saveVirgins">💾 Descargar lista</button></div>
+<div class="vcards" id="vcards"></div>
+<p class="small" id="virginList"></p>
+</div></section>
+</main>
+<div id="qModal"><div class="qCard"><h2 id="qWho"></h2><div class="profileQ" id="qText"></div><div class="profileOpts" id="qOpts"></div><p class="small" id="qProg"></p></div></div><div id="printArea" style="display:none"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const pick=(a,used)=>{let x;do{x=a[Math.floor(Math.random()*a.length)]}while(a.length>1&&used&&used.includes(x));if(used){used.push(x);if(used.length>=a.length)used.length=0}return x};
+const hostWrap=$('hostWrap'),symbol=$('symbol'),mouth=$('mouth'),stateEl=$('state');
+const MOUTHS={idle:'M40 78 q10 8 20 0',contento:'M38 76 q12 12 24 0',pensando:'M44 80 q6-4 12 0',sorpresa:'M45 78 a5 6 0 1 0 10 0 a5 6 0 1 0-10 0',triste:'M41 82 q9-7 18 0'};
+const SYMBOLS={idle:'',contento:'♪',pensando:'💭',sorpresa:'!',triste:'…'};
+function setMood(m,label){hostWrap.className='mood-'+m;symbol.textContent=SYMBOLS[m]||'';mouth.setAttribute('d',MOUTHS[m]||MOUTHS.idle);
+ $('blush1').setAttribute('opacity',m==='contento'?.9:0);$('blush2').setAttribute('opacity',m==='contento'?.9:0);
+ if(label)stateEl.textContent=label}
+const STEPS=[
+ {view:'registerView',label:'Inscripción de participantes'},
+ {view:'chatView',label:'Charla con Rodolfo'},
+ {view:'peregrinosView',label:'Canto de los peregrinos: pedir posada'},
+ {view:'gamesView',label:'Ruleta, trivia, villancico y lotería'},
+ {view:'giftView',label:'Intercambio de regalos'},
+ {view:'virginView',label:'Tarjetas de vírgenes'}];
+let currentStep=0;
+function showStep(i){currentStep=Math.max(0,Math.min(STEPS.length-1,i));
+ document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+ $(STEPS[currentStep].view).classList.add('on');
+ $('stepLabel').textContent='Paso '+(currentStep+1)+' de '+STEPS.length+' · '+STEPS[currentStep].label;
+ $('stepDots').innerHTML=STEPS.map((s,j)=>'<span class="'+(j===currentStep?'on':j<currentStep?'done':'')+'">'+(j+1)+'</span>').join('');
+ $('stepPrev').disabled=currentStep===0;
+ $('stepNext').disabled=currentStep===STEPS.length-1;
+ $('stepSkip').disabled=currentStep===STEPS.length-1;
+ window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ const i=STEPS.findIndex(s=>s.view===b.dataset.view);
+ if(i>=0)showStep(i);else{document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));$(b.dataset.view).classList.add('on')}});
+$('stepPrev').onclick=()=>showStep(currentStep-1);
+$('stepNext').onclick=()=>showStep(currentStep+1);
+$('stepSkip').onclick=()=>showStep(currentStep+1);
+showStep(0);
+
+
+/* ---------- Inscripción y perfil para las tarjetas ---------- */
+/* PROFILE-CORE-START */
+const DIMENSIONS=['serenidad','alegria','cuidado','fe','valentia','gratitud','paciencia','humor'];
+const DIMENSION_LABEL={serenidad:'serenidad',alegria:'alegría',cuidado:'cuidado de otros',fe:'fe y esperanza',valentia:'valentía',gratitud:'gratitud',paciencia:'paciencia',humor:'humor'};
+const DIMENSION_PHRASE={serenidad:'tu serenidad',alegria:'tu alegría',cuidado:'tu forma de cuidar a los demás',fe:'tu fe y tu esperanza',valentia:'tu valentía',gratitud:'tu gratitud',paciencia:'tu paciencia',humor:'tu humor'};
+const PROFILE_QUESTIONS=[
+{id:'llegada',stage:'chat',q:'Cuando llega la familia, tú eres de los que…',opts:[
+ ['Reciben con abrazo y un chiste',{alegria:2,humor:1}],
+ ['Ayudan a acomodar a todos',{cuidado:2,gratitud:1}],
+ ['Ponen orden con calma',{serenidad:2,paciencia:1}],
+ ['Proponen empezar la fiesta ya',{valentia:2,alegria:1}]]},
+{id:'letania',stage:'chat',q:'En la letanía para pedir posada, tú…',opts:[
+ ['Cantas fuerte, aunque desafines',{alegria:2,valentia:1}],
+ ['Sigues el canto con recogimiento',{fe:2,serenidad:1}],
+ ['Ayudas a los niños con la letra',{cuidado:2,paciencia:1}],
+ ['Agradeces estar todos reunidos',{gratitud:2,fe:1}]]},
+{id:'ruleta',stage:'games',q:'La ruleta te pone un reto. ¿Qué haces?',opts:[
+ ['Lo aceptas sin pensarlo',{valentia:2,humor:1}],
+ ['Pides algo más tranquilo',{serenidad:2,paciencia:1}],
+ ['Invitas a alguien a hacerlo contigo',{cuidado:2,alegria:1}],
+ ['Lo haces y celebras con todos',{alegria:2,gratitud:1}]]},
+{id:'trivia',stage:'games',q:'En la trivia no sabes la respuesta. Tú…',opts:[
+ ['Te arriesgas con la que suena mejor',{valentia:2}],
+ ['Lo piensas con calma',{paciencia:2,serenidad:1}],
+ ['Consultas a tu equipo',{cuidado:2,humor:1}],
+ ['Te ríes y eliges al azar',{humor:2,alegria:1}]]},
+{id:'villancico',stage:'games',q:'Tu momento favorito de un villancico es…',opts:[
+ ['Cuando todos cantan el coro',{alegria:2,gratitud:1}],
+ ['La letra que habla de esperanza',{fe:2,serenidad:1}],
+ ['Ver cantar a los niños',{cuidado:2,gratitud:1}],
+ ['Las bromas entre estrofa y estrofa',{humor:2,alegria:1}]]},
+{id:'loteria',stage:'games',q:'En la lotería te falta una sola carta. Tú…',opts:[
+ ['Esperas sin desesperarte',{paciencia:2,serenidad:1}],
+ ['Cantás «¡ya casi!» para meter presión',{valentia:2,humor:1}],
+ ['Ayudas a revisar el cartón de otro',{cuidado:2,gratitud:1}],
+ ['Celebras aunque gane otra persona',{gratitud:2,alegria:1}]]},
+{id:'regalo',stage:'gift',q:'Te toca un regalo totalmente inesperado. Tú…',opts:[
+ ['Lo agradeces como si fuera el que querías',{gratitud:2,alegria:1}],
+ ['Piensas con quién compartirlo',{cuidado:2}],
+ ['Te ríes: es parte del juego',{humor:2,alegria:1}],
+ ['Esperas la siguiente ronda con calma',{paciencia:2,serenidad:1}]]},
+{id:'sinregalo',stage:'gift',q:'Alguien se queda sin regalo en una ronda. Tú…',opts:[
+ ['Le das uno de los tuyos',{cuidado:2,gratitud:1}],
+ ['Organizas una solución para todos',{valentia:2,cuidado:1}],
+ ['Lo tranquilizas: aún faltan rondas',{serenidad:2,paciencia:1}],
+ ['Haces una broma amable para animarlo',{humor:2,cuidado:1}]]},
+{id:'deseo',stage:'virgin',q:'Para el año que viene, lo primero que pides es…',opts:[
+ ['Paz para ti y tu casa',{serenidad:2,fe:1}],
+ ['Salud y cuidado para tu familia',{cuidado:2,fe:1}],
+ ['Valor para los cambios que vienen',{valentia:2,fe:1}],
+ ['Motivos para seguir agradeciendo',{gratitud:2,alegria:1}]]},
+{id:'dificultad',stage:'virgin',q:'Cuando algo sale mal, tu primer impulso es…',opts:[
+ ['Confiar y pedir ayuda a Dios',{fe:2,paciencia:1}],
+ ['Buscar a quién puedes ayudar',{cuidado:2,gratitud:1}],
+ ['Respirar y esperar el momento',{serenidad:2,paciencia:1}],
+ ['Buscarle el lado gracioso y seguir',{humor:2,valentia:1}]]}
+];
+/* Señales de las dinámicas: pesan menos que las preguntas directas (2-3)
+   y no se anuncian; solo se mencionan al explicar la tarjeta. */
+const SIGNALS={
+ peregrino:{w:{valentia:1,fe:.5},note:'se vio cuando elegiste cantar afuera, pidiendo posada'},
+ posadero:{w:{cuidado:1,serenidad:.5},note:'se vio cuando recibiste a los peregrinos desde adentro'},
+ compartir:{w:{cuidado:1,gratitud:.5},note:'se vio cuando compartiste tu regalo con quien no tenía'},
+ ceder:{w:{cuidado:.5,gratitud:.5},note:'se vio cuando cediste un regalo en el intercambio'},
+ robar:{w:{humor:1,valentia:.5},note:'se vio cuando robaste un regalo entre risas'},
+ despojado:{w:{paciencia:.5,serenidad:.5},note:'se vio en tu calma cuando te quedaste sin regalo'},
+ reto:{w:{valentia:1,humor:.5},note:'se vio cuando aceptaste el reto de la ruleta'},
+ pasar:{w:{serenidad:.5,paciencia:.5},note:'se vio en tu calma al pasar el reto'},
+ trivia:{w:{valentia:.5},note:'se vio cuando te arriesgaste a responder en la trivia'},
+ villancico:{w:{alegria:.5,humor:.5},note:'se vio en tu oído y tu alegría con los villancicos'}};
+function profileScores(answers,signals){const scores={};DIMENSIONS.forEach(d=>scores[d]=0);
+ for(const key of (signals||[])){const sig=SIGNALS[key];if(!sig)continue;
+  for(const [d,w] of Object.entries(sig.w))scores[d]+=w}
+ for(const q of PROFILE_QUESTIONS){const a=answers&&answers[q.id];
+  if(a===undefined||!q.opts[a])continue;
+  for(const [d,w] of Object.entries(q.opts[a][1]))scores[d]+=w}
+ return scores}
+function topDimensions(scores,n){return DIMENSIONS.filter(d=>scores[d]>0)
+ .sort((a,b)=>scores[b]-scores[a]).slice(0,n||2)}
+/* PROFILE-CORE-END */
+
+let participants=[];
+try{participants=JSON.parse(localStorage.getItem('posadaParticipantesV1')||'[]')}catch(e){participants=[]}
+participants=participants.filter(p=>p&&p.name).map(p=>({name:String(p.name),answers:p.answers||{},signals:p.signals||[],side:p.side||''}));
+let currentParticipant=0;
+function saveParticipants(){try{localStorage.setItem('posadaParticipantesV1',JSON.stringify(participants))}catch(e){}
+ const names=participants.map(p=>p.name).join('\n');
+ if($('giftNames'))$('giftNames').value=names;
+ if($('virginNames'))$('virginNames').value=names}
+function answeredCount(p){return PROFILE_QUESTIONS.filter(q=>p.answers[q.id]!==undefined).length}
+function addSignal(name,key){const p=participants.find(x=>x.name.toLowerCase()===String(name).toLowerCase());
+ if(!p)return;p.signals=p.signals||[];
+ if(!p.signals.includes(key)){p.signals.push(key);saveParticipants()}}
+function fillWho(id){const sel=$(id);if(!sel)return;const cur=sel.value;sel.innerHTML='';
+ participants.forEach(p=>{const o=document.createElement('option');o.value=p.name;o.textContent=p.name;sel.appendChild(o)});
+ if(cur)sel.value=cur}
+function ensureParticipants(names){names.forEach(name=>{
+ if(!participants.some(p=>p.name.toLowerCase()===name.toLowerCase()))
+  participants.push({name,answers:{},signals:[],side:''})});
+ saveParticipants();renderParticipants()}
+function renderParticipants(){const box=$('participantList');if(!box)return;box.innerHTML='';
+ participants.forEach((p,i)=>{const d=document.createElement('div');d.className='participantRow';
+  const b=document.createElement('b');b.textContent=(i+1)+'. '+p.name;
+  const prog=document.createElement('span');prog.className='small';
+  prog.textContent='';
+  const del=document.createElement('button');del.className='btn alt';del.textContent='Quitar';
+  del.onclick=()=>{participants.splice(i,1);currentParticipant=0;saveParticipants();renderParticipants()};
+  d.append(b,prog,del);box.appendChild(d)});
+ $('participantMsg').textContent=participants.length
+  ?participants.length+' participante(s) inscrito(s). Pueden seguir añadiendo durante la posada.'
+  :'Añadan al menos a una persona para empezar.';
+ renderProfileBoxes();renderSides();fillWho('spinWho');fillWho('triviaWho')}
+function addParticipant(){const name=$('participantName').value.trim();if(!name)return;
+ if(participants.some(p=>p.name.toLowerCase()===name.toLowerCase())){
+  $('participantMsg').textContent=name+' ya está inscrito.';return}
+ participants.push({name,answers:{},signals:[],side:''});$('participantName').value='';
+ currentParticipant=participants.length-1;saveParticipants();renderParticipants();
+ setMood('contento','inscribiendo a la familia')}
+$('addParticipant').onclick=addParticipant;
+$('participantName').addEventListener('keydown',e=>{if(e.key==='Enter')addParticipant()});
+const sft=$('startFlowTop');if(sft)sft.onclick=()=>showStep(1);
+function renderProfileBoxes(){document.querySelectorAll('.profileBox').forEach(box=>{
+ const stage=box.dataset.stage;
+ const questions=PROFILE_QUESTIONS.filter(q=>q.stage===stage);
+ box.innerHTML='';
+ if(!participants.length){box.innerHTML+='<p class="small">Primero inscriban a los participantes en el paso 1.</p>';return}
+ if(currentParticipant>=participants.length)currentParticipant=0;
+ const p=participants[currentParticipant];
+ const label=document.createElement('label');label.textContent='Responde: ';
+ const sel=document.createElement('select');
+ participants.forEach((x,i)=>{const o=document.createElement('option');o.value=i;
+  o.textContent=x.name+' ('+answeredCount(x)+'/'+PROFILE_QUESTIONS.length+')';
+  o.selected=i===currentParticipant;sel.appendChild(o)});
+ sel.onchange=()=>{currentParticipant=+sel.value;renderProfileBoxes()};
+ label.appendChild(sel);box.appendChild(label);
+ questions.forEach(q=>{const h=document.createElement('div');h.className='profileQ';h.textContent=q.q;box.appendChild(h);
+  const opts=document.createElement('div');opts.className='profileOpts';
+  q.opts.forEach((opt,i)=>{const b=document.createElement('button');
+   b.textContent=(p.answers[q.id]===i?'✓ ':'')+opt[0];
+   if(p.answers[q.id]===i)b.classList.add('sel');
+   b.onclick=()=>{p.answers[q.id]=i;saveParticipants();renderParticipants();
+    setMood('contento','respuesta registrada para '+p.name)};
+   opts.appendChild(b)});
+  box.appendChild(opts)});
+ const done=questions.every(q=>p.answers[q.id]!==undefined);
+ const note=document.createElement('p');note.className='small';
+ note.textContent=done?'✅ '+p.name+' ya respondió esta parte. Cambien de participante arriba para que responda la siguiente persona.'
+  :'Cada respuesta suma a su perfil; al final, su tarjeta se elegirá por ese perfil.';
+ box.appendChild(note)})}
+saveParticipants();renderParticipants();
+
+/* ---------- Chat con gramática de diálogo (sin LLM) ---------- */
+const chat=$('chat');let userName='',lastTopic='',turn=0;const topicCount={},usedLines={};
+function addMsg(txt,me){const r=document.createElement('div');r.className='row'+(me?' me':'');
+ r.innerHTML='<div class="bubble"></div>';r.querySelector('.bubble').textContent=txt;chat.appendChild(r);chat.scrollTop=chat.scrollHeight}
+function speak(txt){return;
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='es-MX';u.rate=.98;speechSynthesis.speak(u)}
+const INTENTS=[
+{t:'saludo',k:['hola','buenas','buenos dias','buenas tardes','buenas noches','que tal','saludos'],mood:'contento',r:[
+ '¡Hola, hola! Pásale, que el ponche ya está caliente y la piñata ya está colgada.',
+ '¡Bienvenidos a la posada! Dejen los abrigos y agarren un buñuelo.',
+ '¡Qué bueno que llegaron! Aquí Rodolfo, anfitrión oficial y catador de ponche.']},
+{t:'posada',k:['posada','pedir posada','peregrinos','letania'],mood:'pensando',r:[
+ 'La posada recrea el peregrinar de María y José pidiendo alojamiento: unos cantan fuera, otros responden dentro, hasta que por fin se abren las puertas.',
+ 'En la letanía, los de fuera piden posada y los de dentro se niegan… hasta la última estrofa, que es cuando empieza la fiesta de verdad.',
+ 'Dato de anfitrión: las posadas van del 16 al 24 de diciembre, nueve noches, una por cada mes de espera.']},
+{t:'pinata',k:['pinata','romper','dulces','palo','ojos vendados'],mood:'sorpresa',r:[
+ 'La piñata tradicional tiene siete picos, uno por cada pecado capital, y romperla con los ojos vendados es vencerlos a palos. ¡Y caen dulces!',
+ 'Reglas de la casa: venda bien puesta, tres vueltas, y la familia canta «dale, dale, dale». En Juegos tienes la cuenta regresiva lista.',
+ 'Consejo: el que rompe la piñata no se agacha por dulces hasta que caiga el último. Es ley no escrita de posada.']},
+{t:'ponche',k:['ponche','bebida','tomar','tequila','piloncillo'],mood:'contento',r:[
+ 'El ponche lleva tejocote, caña, guayaba, manzana, tamarindo, canela y piloncillo. El piquete es opcional y responsabilidad de cada quien.',
+ 'Si el ponche te queda muy dulce, un chorrito de jugo de limón lo despierta. Palabra de reno.',
+ 'La caña del ponche se mastica, no se traga. Avisado queda el que haga cara rara.']},
+{t:'villancico',k:['villancico','cancion','cantar','peces','campana'],mood:'contento',r:[
+ 'Mi favorito: «Los peces en el río». En Juegos puedes adivinar villancicos por la melodía, a ver si la familia trae oído.',
+ '«Campana sobre campana» y «Arre borriquito» nunca fallan. ¿Quién se sabe la segunda estrofa completa? Nadie. Nunca nadie.',
+ 'Cantar villancicos desafinado también cuenta como tradición. Lo importante es el volumen.']},
+{t:'comida',k:['comer','comida','tamales','bunuelos','cena','romeritos','bacalao'],mood:'contento',r:[
+ 'Menú de posada serio: tamales, buñuelos con miel de piloncillo y ponche. Lo demás es decoración.',
+ 'Los buñuelos se rompen en la mano y se mojan en la miel. Si no te manchas, no cuenta.',
+ 'Pregunta peligrosa en familia: ¿los tamales de tu casa o los de la otra casa? Yo no opino, yo como.']},
+{t:'juegos',k:['juego','jugar','reto','ruleta','trivia','bingo','loteria'],mood:'sorpresa',r:[
+ 'En la pestaña Juegos hay ruleta de retos, trivia, adivina el villancico, lotería, cuenta para la piñata y generador de brindis. ¡A darle!',
+ 'Mi recomendación: empieza con la ruleta de retos para calentar, y la lotería cuando ya estén todos sentados con ponche.',
+ 'Si hay niños, la cuenta regresiva de la piñata con el volumen alto es espectáculo garantizado.']},
+{t:'broma',k:['chiste','broma','gracioso','reir','cuentame algo'],mood:'contento',r:[
+ '¿Por qué Santa Claus no tiene hijos? Porque solo viene una vez al año… y encima trabaja. Perdón, perdón, es humor de reno.',
+ '¿Qué le dice un reno a otro en la posada? «Nos vemos en el ponche». …Ya sé, ya sé.',
+ '¿Cómo se llama el reno que no ve? Venado. Y el que no ve nada de nada: venada. Gracias, estaré aquí toda la posada.']},
+{t:'regalo',k:['regalo','intercambio','amigo secreto'],mood:'pensando',r:[
+ 'Intercambio de regalos: si te toca algo que no te gusta, la cara de «¡justo lo que quería!» también es tradición.',
+ 'Consejo de anfitrión: el papel de regalo se guarda «para el año que viene». Todas las abuelas lo hacen, es ley.',
+ 'Si el intercambio es de broma, el regalo estrella siempre es algo inútil pero con mucha envoltura.']},
+{t:'hora',k:['hora','cuando empieza','a que hora'],mood:'pensando',r:[
+ 'La posada empieza cuando llega el primero con hambre y termina cuando se acaba el ponche. Horario oficial.',
+ 'La piñata, mejor antes de que los niños se duerman… o después de que los adultos se animen. Tú decides.']},
+{t:'gracias',k:['gracias','muy bien','excelente','buen trabajo','felicidades'],mood:'contento',r:[
+ '¡A la orden! Un reno anfitrión vive de estos momentos. ¿Otro ponche?',
+ 'Gracias a ustedes por venir. La posada la hace la familia, yo solo pongo los cuernos… digo, la casa.']},
+{t:'adios',k:['adios','me voy','hasta luego','nos vemos'],mood:'triste',r:[
+ '¿Ya? Bueno… llévense tamales para el camino, es obligatorio.',
+ '¡Feliz Navidad! Y recuerden: el recalentado de mañana también es fiesta.']},
+{t:'quien',k:['quien eres','como te llamas','tu nombre','que eres'],mood:'contento',r:[
+ 'Soy Rodolfo, el reno anfitrión de esta posada. Vivo en este iPad, no necesito internet y me sé todos los villancicos.',
+ 'Rodolfo, para servirles. Primo lejano del de la nariz roja, pero yo trabajo en posadas, no en repartos.']}
+];
+const FALLBACK=[
+ 'Eso no lo tengo en mi libreta de posada, pero suena a tema de sobremesa. ¿Me preguntas de la piñata, el ponche o los juegos?',
+ 'Mmm, eso escapa a un reno. Prueba con «cuéntame un chiste» o pregúntame por la letanía.',
+ 'No lo sé, pero mientras lo pensamos: ¿ya probaron la ruleta de retos de la pestaña Juegos?'];
+const REPEAT=[
+ 'Eso ya me lo preguntaste… pero va de nuevo, con gusto:',
+ 'Otra vez lo mismo, ¿eh? Se nota que es tema importante. Ahí va:',
+ 'Esto ya es tradición familiar de tanto preguntarlo. Ahí va:'];
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ñ/g,'n');
+function reply(qRaw){
+ const q=norm(qRaw);turn++;
+ const nameMatch=qRaw.match(/me llamo\s+([A-Za-zÁÉÍÓÚáéíóúñÑ]+)/i);
+ if(nameMatch){userName=nameMatch[1];setMood('contento','conociendo a la familia');
+  return '¡Mucho gusto, '+userName+'! Ya quedaste registrado en la lista de invitados ilustres. ¿Ponche o buñuelo primero?'}
+ let best=null,bestScore=0;
+ for(const it of INTENTS){let sc=0;for(const k of it.k)if(q.includes(k))sc+=k.length;
+  if(sc>bestScore){bestScore=sc;best=it}}
+ if(!best){setMood('pensando','pensando…');lastTopic='';
+  return pick(FALLBACK,usedLines.fallback=usedLines.fallback||[])}
+ topicCount[best.t]=(topicCount[best.t]||0)+1;
+ setMood(best.mood,'hablando de '+best.t);
+ let prefix='';
+ if(topicCount[best.t]>=2&&lastTopic===best.t)prefix=pick(REPEAT)+' ';
+ else if(userName&&turn%4===0)prefix=userName+', ';
+ lastTopic=best.t;
+ return prefix+pick(best.r,usedLines[best.t]=usedLines[best.t]||[]);
+}
+function ask(q){if(!q.trim())return;addMsg(q,true);$('q').value='';setMood('pensando','pensando…');
+ setTimeout(()=>{const r=reply(q);addMsg(r,false);speak(r);
+  setTimeout(()=>setMood('idle','Rodolfo, su anfitrión · listo para la fiesta'),2600)},450)}
+if($('send'))$('send').onclick=()=>ask($('q').value);
+if($('q'))$('q').addEventListener('keydown',e=>{if(e.key==='Enter')ask($('q').value)});
+
+
+
+/* ---------- Ruleta de retos ---------- */
+const RETOS=['Canta un villancico a todo pulmón','Baila como reno por 30 segundos','Cuenta tu mejor recuerdo navideño',
+ 'Imita a Santa Claus riendo','Haz 10 sentadillas con un tamal en la mano (imaginario)','Di un brindis improvisado',
+ 'Canta «dale, dale, dale» con voz de ópera','Abraza a la persona de tu derecha','Recita la letanía con acento de telenovela',
+ 'Baila la coreografía que invente el de enfrente','Cuenta un chiste navideño','Sirve ponche a tres personas'];
+let rot=0;
+$('spinAccept').onclick=()=>{addSignal($('spinWho').value,'reto');addScore($('spinWho').value,5);setMood('contento','¡reto aceptado! +5 puntos')};
+$('spinPass').onclick=()=>{addSignal($('spinWho').value,'pasar');setMood('idle','sin presión, es posada (sin puntos)')};
+$('spin').onclick=()=>{rot+=1440+Math.floor(Math.random()*360);const w=$('wheel');
+ w.style.transform='rotate('+rot+'deg)';setMood('sorpresa','¡girando la ruleta!');
+ setTimeout(()=>{const r=pick(RETOS);$('wheelTxt').textContent=r;setMood('contento','reto sorteado');speak('Reto: '+r)},3250)};
+
+/* ---------- Trivia ---------- */
+const TRIVIA=[
+['¿Cuántos picos tiene la piñata tradicional?',['Cinco','Siete','Nueve'],1,'Siete, uno por cada pecado capital.'],
+['¿Del 16 al 24 de diciembre se celebran…?',['Las posadas','El carnaval','La Candelaria'],0,'Nueve noches de posadas.'],
+['¿Qué flor es símbolo de la Navidad en México?',['Cempasúchil','Nochebuena','Bugambilia'],1,'La nochebuena, originaria de México.'],
+['¿Qué se rompe en la posada con los ojos vendados?',['La olla','La piñata','El jarro'],1,'La piñata, a palos y cantando.'],
+['¿Qué bebida caliente lleva tejocote y caña?',['Atole','Ponche','Champurrado'],1,'El ponche de frutas.'],
+['¿Cómo se llama el reno de la nariz roja?',['Cometa','Rodolfo','Cupido'],1,'Rodolfo, como su anfitrión.'],
+['¿Qué se pone en el nacimiento además del Niño Jesús?',['Solo el pesebre','María, José, pastores y animales','Un árbol'],1,'Todo el pueblo llega al nacimiento.'],
+['¿Qué día llegan los Reyes Magos?',['25 de diciembre','1 de enero','6 de enero'],2,'El 6 de enero, con rosca.']];
+let trI=0,trScore=0,trDone=0;
+function showTrivia(){const [q,opts,ok,why]=TRIVIA[trI%TRIVIA.length];$('triviaQ').textContent=q;
+ const box=$('triviaOpts');box.innerHTML='';
+ opts.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o;
+  b.onclick=()=>{addSignal($('triviaWho').value,'trivia');trDone++;if(i===ok){trScore++;setMood('contento','¡respuesta correcta!')}else setMood('sorpresa','¡casi!');
+   $('triviaScore').textContent=(i===ok?'✅ ¡Correcto! ':'❌ Era «'+opts[ok]+'». ')+why+'  ·  Aciertos: '+trScore+'/'+trDone;
+   box.querySelectorAll('button').forEach(x=>x.disabled=true)};box.appendChild(b)})}
+$('triviaNext').onclick=()=>{trI++;showTrivia()};showTrivia();
+
+/* ---------- Adivina el villancico (Web Audio) ---------- */
+const N={C4:261.6,D4:293.7,E4:329.6,F4:349.2,G4:392,A4:440,B4:493.9,C5:523.3,D5:587.3,E5:659.3,G5:784};
+const CAROLS=[
+{name:'Campana sobre campana',notes:['E4','G4','G4','A4','G4','F4','E4','D4','E4','F4','G4','E4']},
+{name:'Los peces en el río',notes:['C4','E4','G4','G4','A4','G4','E4','F4','E4','D4','C4','D4','E4']},
+{name:'Noche de paz',notes:['G4','A4','G4','E4','G4','A4','G4','E4','D5','D5','B4','C5','C5','G4']},
+{name:'Arre borriquito',notes:['C4','C4','D4','E4','E4','F4','G4','G4','A4','G4','F4','E4','D4','E4']},
+{name:'Blanca Navidad',notes:['C4','E4','F4','G4','A4','G4','F4','E4','D4','C4','D4','E4']}];
+let carolI=Math.floor(Math.random()*CAROLS.length),audioCtx=null;
+function tone(f,t,d){const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+ o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);
+ g.gain.exponentialRampToValueAtTime(.35,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+d+.05)}
+$('playCarol').onclick=()=>{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+ let t=audioCtx.currentTime+.05;for(const n of CAROLS[carolI].notes){tone(N[n],t,.42);t+=.46}
+ setMood('pensando','escuchando la melodía…')};
+function showCarol(){const box=$('carolOpts');box.innerHTML='';$('carolMsg').textContent='';
+ const opts=[CAROLS[carolI].name,...CAROLS.filter((c,i)=>i!==carolI).sort(()=>Math.random()-.5).slice(0,2).map(c=>c.name)]
+  .sort(()=>Math.random()-.5);
+ opts.forEach(o=>{const b=document.createElement('button');b.textContent=o;
+  b.onclick=()=>{addSignal(participants[currentParticipant]&&participants[currentParticipant].name,'villancico');const ok=o===CAROLS[carolI].name;setMood(ok?'contento':'sorpresa',ok?'¡oído de familia!':'¡casi!');
+   $('carolMsg').textContent=ok?'✅ ¡Ese era! A cantarlo todos.':'❌ Era «'+CAROLS[carolI].name+'».';
+   box.querySelectorAll('button').forEach(x=>x.disabled=true)};box.appendChild(b)})}
+$('carolNext').onclick=()=>{carolI=(carolI+1+Math.floor(Math.random()*(CAROLS.length-1)))%CAROLS.length;showCarol()};
+showCarol();
+
+/* ---------- Lotería / bingo ---------- */
+const BINGO_WORDS=['Piñata','Ponche','Nochebuena','Reno','Santa','Árbol','Esfera','Estrella','Nacimiento','Pastor',
+ 'Ángel','Reyes Magos','Rosca','Tamales','Buñuelos','Villancico','Campana','Vela','Regalo','Calcetín',
+ 'Muñeco de nieve','Trineo','Duende','Corona','Luces','Nieve','Chimenea','Pastorela','Letanía','Aguinaldo'];
+let called=[];
+function newCard(){const words=[...BINGO_WORDS].sort(()=>Math.random()-.5).slice(0,24);
+ words.splice(12,0,'⭐ LIBRE');const box=$('bingo');box.innerHTML='';called=[];$('bingoMsg').textContent='';
+ $('bingoCall').textContent='Cartón nuevo listo';
+ words.forEach(w=>{const b=document.createElement('button');b.textContent=w;
+  if(w.includes('LIBRE'))b.classList.add('mark');
+  b.onclick=()=>{b.classList.toggle('mark');checkBingo()};box.appendChild(b)})}
+function checkBingo(){const cells=[...$('bingo').children].map(b=>b.classList.contains('mark'));
+ const lines=[];for(let i=0;i<5;i++){lines.push([0,1,2,3,4].map(j=>i*5+j));lines.push([0,1,2,3,4].map(j=>j*5+i))}
+ lines.push([0,6,12,18,24],[4,8,12,16,20]);
+ if(lines.some(l=>l.every(i=>cells[i]))){$('bingoMsg').textContent='🎉 ¡LOTERÍA! ¡A cobrar el premio!';
+  setMood('contento','¡lotería!');speak('¡Lotería!')}}
+$('drawBingo').onclick=()=>{const left=BINGO_WORDS.filter(w=>!called.includes(w));
+ if(!left.length){$('bingoCall').textContent='Ya salieron todas';return}
+ const w=pick(left);called.push(w);$('bingoCall').textContent='🎤 ¡'+w+'!';speak(w)};
+$('newBingo').onclick=newCard;newCard();
+
+/* ---------- Cuenta regresiva piñata ---------- */
+let countTimer=null;
+$('startCount').onclick=()=>{clearInterval(countTimer);let s=Math.max(3,Math.min(120,+$('secs').value||10));
+ $('count').textContent=s;setMood('sorpresa','¡preparen el palo!');
+ audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+ countTimer=setInterval(()=>{s--;if(s>0){$('count').textContent=s;tone(880,audioCtx.currentTime,.15)}
+  else{clearInterval(countTimer);$('count').textContent='🪅';setMood('contento','¡dale, dale, dale!');
+   speak('¡Dale, dale, dale!');[523,659,784,1047].forEach((f,i)=>tone(f,audioCtx.currentTime+i*.16,.4))}},1000)};
+
+/* ---------- Brindis ---------- */
+const TOASTS=[
+ 'Por {n} y por esta familia: que nunca falte ponche caliente ni motivos para brindar. ¡Salud!',
+ 'Brindo por {n}, por los que están, por los que vienen en camino y por los que nos cuidan desde arriba. ¡Feliz Navidad!',
+ 'Que {n} tenga un año con la dulzura de los buñuelos y la suerte de quien rompe la piñata. ¡Salud!',
+ 'Por {n}: que el próximo año nos encuentre igual de juntos y con menos fila para los tamales.',
+ 'Brindo por {n} y por la tradición de reunirnos: que se repita, que se repita, que se repita.'];
+$('makeToast').onclick=()=>{const n=$('toastName').value.trim()||'esta familia';
+ const t=pick(TOASTS).replace('{n}',n);$('toastTxt').textContent='🥂 '+t;setMood('contento','¡salud!');speak(t)};
+
+/* ---------- Audios propios (IndexedDB, sin conexión) ---------- */
+let db=null;
+function openDB(){return new Promise(res=>{const r=indexedDB.open('posada',1);
+ r.onupgradeneeded=()=>r.result.createObjectStore('audios',{keyPath:'id',autoIncrement:true});
+ r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>res()})}
+async function listAudios(){const box=$('audioList');box.innerHTML='';
+ if(!db){box.innerHTML='<p class="small">Este navegador no guardó audios; se pueden reproducir en la sesión.</p>';return}
+ const tx=db.transaction('audios').objectStore('audios').getAll();
+ tx.onsuccess=()=>{if(!tx.result.length)box.innerHTML='<p class="small">Aún no hay audios cargados.</p>';
+  tx.result.forEach(a=>{const d=document.createElement('div');
+   d.innerHTML='<b></b><audio controls></audio><button class="btn alt">Borrar</button>';
+   d.querySelector('b').textContent=a.name;
+   d.querySelector('audio').src=URL.createObjectURL(a.blob);
+   d.querySelector('button').onclick=()=>{db.transaction('audios','readwrite').objectStore('audios').delete(a.id);
+    setTimeout(listAudios,200)};box.appendChild(d)})}}
+$('audioFiles').addEventListener('change',async e=>{
+ for(const f of e.target.files){if(db)db.transaction('audios','readwrite').objectStore('audios').add({name:f.name,blob:f})}
+ setTimeout(listAudios,300);setMood('contento','audios guardados en el iPad')});
+openDB().then(listAudios);
+
+/* ---------- Intercambio de regalos dirigido ---------- */
+let giftPlayers=[],giftHold=[],giftRoundN=0,giftTimer=null,musicOn=false,musicTimer=null;
+const namesFrom=id=>$(id).value.split('\n').map(s=>s.trim()).filter(Boolean);
+function giftStateTxt(){$('giftState').textContent=giftPlayers.map((p,i)=>
+ p+': '+(giftHold[i].length?giftHold[i].join(', '):'sin regalo 😅')).join(' · ')}
+function giftMusicToggle(force){musicOn=force!==undefined?force:!musicOn;
+ $('giftMusic').textContent='🎵 Música: '+(musicOn?'encendida':'apagada');
+ clearInterval(musicTimer);
+ if(musicOn){audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+  const mel=CAROLS[1].notes;let i=0;
+  const step=()=>{tone(N[mel[i%mel.length]],audioCtx.currentTime,.4);i++};
+  step();musicTimer=setInterval(step,460)}}
+$('giftMusic').onclick=()=>giftMusicToggle();
+$('giftStart').onclick=()=>{giftPlayers=namesFrom('giftNames');
+ if(giftPlayers.length<3){$('giftInstr').textContent='Se necesitan al menos 3 participantes.';return}
+ giftHold=giftPlayers.map(p=>['🎁 de '+p]);giftRoundN=0;
+ $('giftInstr').textContent='¡Todos con su regalo en las manos! Primera instrucción en camino…';
+ setMood('contento','dirigiendo el intercambio');giftStateTxt();giftMusicToggle(true);
+ clearTimeout(giftTimer);giftTimer=setTimeout(()=>$('giftRound').click(),3500)};
+$('giftRound').onclick=()=>{if(!giftPlayers.length){$('giftInstr').textContent='Primero empiecen el intercambio.';return}
+ giftRoundN++;const n=giftPlayers.length;
+ const ri=()=>Math.floor(Math.random()*n);
+ const withGift=giftHold.map((h,i)=>h.length?i:-1).filter(i=>i>=0);
+ const kind=Math.floor(Math.random()*6);let txt='';
+ if(kind===0){giftHold=giftHold.map((h,i)=>giftHold[(i+1)%n]);txt='⬅️ ¡Todos corren su regalo a la IZQUIERDA!'}
+ else if(kind===1){giftHold=giftHold.map((h,i)=>giftHold[(i+n-1)%n]);txt='➡️ ¡Todos corren su regalo a la DERECHA!'}
+ else if(kind===2){let a=ri(),b=ri();if(b===a)b=(b+1)%n;
+  [giftHold[a],giftHold[b]]=[giftHold[b],giftHold[a]];
+  txt='🔀 '+giftPlayers[a]+' y '+giftPlayers[b]+': ¡intercambien todo lo que tengan en las manos!'}
+ else if(kind===3&&withGift.length){const a=pick(withGift);let b=ri();if(b===a)b=(b+1)%n;
+  giftHold[b].push(giftHold[a].pop());addSignal(giftPlayers[a],'ceder');
+  txt='🎁 '+giftPlayers[a]+' le pasa UN regalo a '+giftPlayers[b]+'.'+(giftHold[b].length>1?' ¡Ya tiene '+giftHold[b].length+'!':'')+(giftHold[a].length?'':' Y '+giftPlayers[a]+' se queda sin ninguno… por ahora 😅')}
+ else if(kind===4&&withGift.length){const b=pick(withGift);let a=ri();if(a===b)a=(a+1)%n;
+  giftHold[a].push(giftHold[b].pop());addSignal(giftPlayers[a],'robar');addSignal(giftPlayers[b],'despojado');
+  txt='🦝 ¡'+giftPlayers[a]+' le ROBA un regalo a '+giftPlayers[b]+'! Sin reclamos, es la posada.'}
+ else{const empty=giftHold.map((h,i)=>h.length?-1:i).filter(i=>i>=0);
+  if(empty.length&&withGift.length){const a=pick(withGift),b=pick(empty);
+   giftHold[b].push(giftHold[a].pop());addSignal(giftPlayers[a],'compartir');
+   txt='💛 '+giftPlayers[a]+' comparte un regalo con '+giftPlayers[b]+', que no tenía ninguno.'}
+  else{giftHold=giftHold.map((h,i)=>giftHold[(i+2)%n]);txt='⏩ ¡Todos pasan su regalo DOS lugares a la izquierda!'}}
+ $('giftInstr').textContent='Ronda '+giftRoundN+': '+txt;
+ setMood('sorpresa','ronda '+giftRoundN+' del intercambio');speak(txt);giftStateTxt();
+ clearTimeout(giftTimer);
+ if(musicOn)giftTimer=setTimeout(()=>$('giftRound').click(),6000+Math.random()*6000)};
+$('giftEnd').onclick=()=>{clearTimeout(giftTimer);giftMusicToggle(false);
+ if(!giftPlayers.length)return;
+ $('giftInstr').innerHTML='🏁 ¡Se acabó! Cada quien se queda con lo que tiene:<br>'+
+  giftPlayers.map((p,i)=>'• <b>'+p+'</b>: '+(giftHold[i].length?giftHold[i].join(', '):'sin regalo… ¡abrazo de consolación! 🤗')).join('<br>');
+ setMood('contento','intercambio terminado');speak('¡Se acabó el intercambio! Cada quien se queda con el regalo que tiene.')};
+
+/* ---------- Tarjetas de vírgenes ---------- */
+const VIRGINS=[
+['Virgen de Guadalupe','Madre de Guadalupe, cúbreme con tu manto y acompaña a mi familia en cada paso de este año.','Cuidará tu hogar y a los tuyos, sobre todo en los momentos difíciles.'],
+['Virgen del Carmen','Virgen del Carmen, sé mi puerto seguro cuando vengan las tormentas.','Te acompañará en los viajes y en las decisiones importantes.'],
+['Virgen de Fátima','Virgen de Fátima, enséñame a rezar con el corazón y a confiar.','Cuidará tu paz interior y la de tu familia.'],
+['Virgen de Lourdes','Virgen de Lourdes, sana mis heridas del cuerpo y del alma.','Velará por tu salud y la de quien más lo necesite.'],
+['Virgen del Rosario','Virgen del Rosario, que cada cuenta sea un paso hacia la calma.','Te ayudará a mantener la fe en lo cotidiano.'],
+['Virgen de la Inmaculada Concepción','María Inmaculada, guarda mi corazón limpio y alegre.','Cuidará tus comienzos y proyectos nuevos.'],
+['Virgen de los Dolores','Virgen de los Dolores, acompáñame en el dolor sin dejarme solo.','Estará contigo en los duelos y las pruebas.'],
+['Virgen de la Merced','Virgen de la Merced, libérame de lo que me ata y dame esperanza.','Cuidará tus caminos de libertad y perdón.'],
+['Virgen de Zapopan','Virgen de Zapopan, camina conmigo por las calles de mi vida.','Protegerá tus salidas y regresos a casa.'],
+['Virgen de San Juan de los Lagos','Virgen de San Juan, escucha mi petición y dame paciencia.','Acompañará tus peticiones más guardadas.'],
+['Virgen de la Candelaria','Virgen de la Candelaria, enciende mi luz cuando todo se vea oscuro.','Cuidará tu esperanza en los tiempos de espera.'],
+['Virgen del Perpetuo Socorro','Madre del Perpetuo Socorro, socórreme siempre que te llame.','Estará cerca en cada urgencia, grande o pequeña.'],
+['Virgen de la Asunción','Virgen de la Asunción, eleva mi mirada hacia lo que importa.','Cuidará tus metas y tu crecimiento.'],
+['Virgen de la Anunciación','Virgen de la Anunciación, ayúdame a decir sí con confianza.','Acompañará las noticias que cambien tu vida.'],
+['Virgen de la Visitación','Virgen de la Visitación, hazme atento a quien me necesita.','Cuidará tus visitas, encuentros y reconciliaciones.'],
+['Virgen de la Medalla Milagrosa','Virgen de la Medalla Milagrosa, derrama tus gracias sobre mi casa.','Velará por tu familia entera, uno por uno.'],
+['Virgen de Chiquinquirá','Virgen de Chiquinquirá, renueva mi fe como renovaste tu imagen.','Cuidará tus segundas oportunidades.'],
+['Virgen de Luján','Virgen de Luján, quédate conmigo y no me sueltes.','Te acompañará en la distancia y la nostalgia.'],
+['Virgen de Caacupé','Virgen de Caacupé, madre del pueblo, escucha mi oración sencilla.','Cuidará tu trabajo y tu sustento.'],
+['Virgen de Copacabana','Virgen de Copacabana, bendice mi mesa y a quienes se sientan en ella.','Protegerá la unión de tu familia.'],
+['Virgen de la Caridad del Cobre','Virgen de la Caridad, que nunca me falte amor para dar.','Cuidará tu generosidad y a quienes ayudas.'],
+['Virgen de la Paz','Virgen de la Paz, siembra serenidad en mi corazón y en mi casa.','Acompañará tus reconciliaciones.'],
+['Virgen de la Esperanza','Virgen de la Esperanza, sostén mi ánimo cuando flaquee.','Cuidará tus sueños de este año.'],
+['Virgen de los Remedios','Virgen de los Remedios, remedia lo que yo no puedo arreglar.','Estará en los problemas que parecen sin salida.']];
+
+/* ASSIGN-CORE-START */
+const VIRGIN_PROFILES=[
+{serenidad:2,cuidado:3,fe:2,gratitud:1},              // Guadalupe
+{serenidad:3,valentia:2,fe:1,paciencia:1},            // Carmen
+{fe:3,serenidad:2,paciencia:2},                       // Fátima
+{cuidado:3,paciencia:2,fe:2,serenidad:1},             // Lourdes
+{paciencia:3,fe:2,serenidad:2},                       // Rosario
+{alegria:2,serenidad:2,fe:2,gratitud:1,humor:1},      // Inmaculada
+{paciencia:3,cuidado:2,valentia:2,serenidad:1},       // Dolores
+{valentia:3,fe:2,cuidado:1,gratitud:1},               // Merced
+{valentia:2,cuidado:2,alegria:1,fe:1,humor:2},        // Zapopan
+{paciencia:3,fe:3,gratitud:1},                        // San Juan de los Lagos
+{fe:2,alegria:2,valentia:1,serenidad:1},              // Candelaria
+{cuidado:3,valentia:2,fe:1},                          // Perpetuo Socorro
+{valentia:2,alegria:2,fe:2,gratitud:1},               // Asunción
+{valentia:3,fe:2,alegria:1},                          // Anunciación
+{cuidado:3,alegria:2,gratitud:2,humor:1},             // Visitación
+{cuidado:2,gratitud:2,fe:2,alegria:1},                // Medalla Milagrosa
+{fe:2,valentia:2,paciencia:1,gratitud:1},             // Chiquinquirá
+{serenidad:3,paciencia:2,cuidado:1,fe:1},             // Luján
+{gratitud:2,paciencia:2,cuidado:2,fe:1},              // Caacupé
+{cuidado:2,alegria:2,gratitud:2,serenidad:1,humor:2},  // Copacabana
+{cuidado:3,gratitud:3,alegria:1,humor:1},             // Caridad del Cobre
+{serenidad:3,paciencia:2,cuidado:1},                  // Paz
+{fe:3,alegria:2,valentia:1,humor:1},                  // Esperanza
+{valentia:2,paciencia:2,cuidado:2,fe:1}               // Remedios
+];
+function cosineProfile(scores,profile){let dot=0,a=0,b=0;
+ for(const d of DIMENSIONS){const x=scores[d]||0,y=profile[d]||0;dot+=x*y;a+=x*x;b+=y*y}
+ return a&&b?dot/Math.sqrt(a*b):0}
+function assignVirgins(people,virgins,profiles,rng){
+ rng=rng||Math.random;
+ const enriched=people.map(p=>({p,scores:profileScores(p.answers,p.signals),
+  answered:PROFILE_QUESTIONS.some(q=>p.answers&&p.answers[q.id]!==undefined)||(p.signals&&p.signals.length>0)}));
+ const pairs=[];
+ enriched.forEach((e,pi)=>{if(!e.answered)return;
+  virgins.forEach((v,vi)=>pairs.push({pi,vi,score:cosineProfile(e.scores,profiles[vi])}))});
+ pairs.sort((x,y)=>y.score-x.score);
+ const usedPeople=new Set(),usedVirgins=new Set(),result=new Array(people.length);
+ for(const pair of pairs){if(usedPeople.has(pair.pi)||usedVirgins.has(pair.vi))continue;
+  usedPeople.add(pair.pi);usedVirgins.add(pair.vi);
+  const e=enriched[pair.pi],top=topDimensions(e.scores,2);
+  const sigNote=(e.p.signals||[]).map(k=>SIGNALS[k]).filter(Boolean)
+   .find(sig=>top.some(d=>sig.w[d]));
+  const why='Te tocó por '+top.map(d=>DIMENSION_PHRASE[d]).join(' y ')+
+   ', que fue lo que más se vio en ti durante la posada'+
+   (sigNote?': '+sigNote.note+'.':'.');
+  result[pair.pi]={p:e.p.name,v:virgins[pair.vi],why,random:false,score:pair.score,top}}
+ const remaining=virgins.map((v,vi)=>vi).filter(vi=>!usedVirgins.has(vi))
+  .sort(()=>rng()-.5);
+ enriched.forEach((e,pi)=>{if(result[pi])return;
+  const vi=remaining.length?remaining.shift():Math.floor(rng()*virgins.length);
+  result[pi]={p:e.p.name,v:virgins[vi],random:true,score:0,top:[],
+   why:'Como no registramos respuestas tuyas durante la posada, esta tarjeta se asignó al azar entre las que quedaban.'}});
+ return result}
+/* ASSIGN-CORE-END */
+let virginDeal=[];
+$('dealVirgins').onclick=()=>{
+ let names=participants.map(p=>p.name);
+ if(!names.length){names=namesFrom('virginNames');ensureParticipants(names)}
+ if(!names.length){$('virginList').textContent='Inscriban primero a los participantes en el paso 1.';return}
+ const people=names.map(name=>participants.find(p=>p.name===name)||{name,answers:{}});
+ virginDeal=assignVirgins(people,VIRGINS,VIRGIN_PROFILES);
+ const box=$('vcards');box.innerHTML='';
+ virginDeal.forEach(({p,v,why})=>{const d=document.createElement('div');d.className='vcard';
+  d.innerHTML='<div class="vinner"><div class="vface vfront"><div>🕊️</div><b></b><div class="small">toca para voltear</div></div>'+
+   '<div class="vface vback"><div>Para <b class="who"></b></div><h3></h3><p class="pray"></p><p class="care"></p><p class="why"></p></div></div>';
+  d.querySelector('.vfront b').textContent=p;
+  d.querySelector('.who').textContent=p;
+  d.querySelector('h3').textContent=v[0];
+  d.querySelector('.pray').textContent='«'+v[1]+'»';
+  d.querySelector('.care').textContent='✨ '+v[2];
+  d.querySelector('.why').textContent=why;
+  d.onclick=()=>{d.classList.toggle('flip');setMood('contento','una tarjeta se reveló')};
+  box.appendChild(d)});
+ const byProfile=virginDeal.filter(x=>!x.random).length;
+ $('virginList').textContent='Asignadas '+virginDeal.length+' tarjetas: '+byProfile+
+  ' según el perfil de respuestas'+(virginDeal.length-byProfile?
+   ' y '+(virginDeal.length-byProfile)+' al azar por no tener respuestas registradas':'')+
+  '. Que cada quien voltee la suya con calma.';
+ setMood('contento','tarjetas asignadas según su perfil')};
+function virginText(){return 'Tarjetas de vírgenes — Posada familiar\n\n'+
+ virginDeal.map(({p,v,why})=>p+' → '+v[0]+'\n  «'+v[1]+'»\n  '+v[2]+'\n  '+why).join('\n\n')}
+$('printVirgins').onclick=()=>{if(!virginDeal.length)return;
+ $('printArea').innerHTML='<h1>🕊️ Tarjetas de vírgenes</h1><pre style="white-space:pre-wrap;font-size:16px"></pre>';
+ $('printArea pre').textContent=virginText();window.print()};
+$('saveVirgins').onclick=()=>{if(!virginDeal.length)return;
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([virginText()],{type:'text/plain'}));
+ a.download='tarjetas-virgenes.txt';a.click()};
+
+
+/* ---------- Canto de los peregrinos ---------- */
+const VERSES=[
+ {side:'afuera',txt:'En nombre del cielo\nos pido posada,\npues no puede andar\nmi esposa amada.'},
+ {side:'adentro',txt:'Aquí no es mesón,\nsigan adelante,\nyo no puedo abrir,\nno sea algún tunante.'},
+ {side:'afuera',txt:'No seas inhumano,\ntennos caridad,\nque el Dios de los cielos\nte lo premiará.'},
+ {side:'adentro',txt:'Ya se pueden ir\ny no molestar,\nporque si me enfado\nos voy a apalear.'},
+ {side:'afuera',txt:'Venimos rendidos\ndesde Nazaret,\nyo soy carpintero\nde nombre José.'},
+ {side:'adentro',txt:'No me importa el nombre,\ndéjenme dormir,\npues que yo les digo\nque no hemos de abrir.'},
+ {side:'afuera',txt:'Posada te pide,\namado casero,\npor solo una noche\nla Reina del Cielo.'},
+ {side:'adentro',txt:'Pues si es una reina\nquien lo solicita,\n¿cómo es que de noche\nanda tan solita?'},
+ {side:'afuera',txt:'Mi esposa es María,\nes Reina del Cielo,\ny madre va a ser\ndel Divino Verbo.'},
+ {side:'adentro',txt:'¿Eres tú, José?\n¿Tu esposa es María?\nEntren, peregrinos,\nno los conocía.'},
+ {side:'todos',txt:'Entren, santos peregrinos,\nreciban este rincón,\nque aunque es pobre la morada\nos la doy de corazón.'},
+ {side:'todos',txt:'Cantemos con alegría,\ntodos al considerar\nque Jesús, José y María\nnos vinieron a honrar.'}];
+let verseI=-1,verseTimer=null;
+function sideNames(side){return participants.filter(p=>p.side===side).map(p=>p.name)}
+function renderSides(){const box=$('sideList');if(!box)return;box.innerHTML='';
+ if(!participants.length){box.innerHTML='<p class="small">Primero inscriban a los participantes en el paso 1.</p>'}
+ participants.forEach(p=>{const d=document.createElement('div');d.className='participantRow';
+  const b=document.createElement('b');b.textContent=p.name;d.appendChild(b);
+  [['afuera','🌙 Afuera · peregrinos'],['adentro','🏠 Adentro · posaderos']].forEach(([side,label])=>{
+   const btn=document.createElement('button');btn.className='btn alt sideBtn'+(p.side===side?' sel':'');
+   btn.textContent=(p.side===side?'✓ ':'')+label;
+   btn.onclick=()=>{p.side=p.side===side?'':side;
+    if(p.side)addSignal(p.name,p.side==='afuera'?'peregrino':'posadero');
+    saveParticipants();renderSides()};
+   d.appendChild(btn)});
+  box.appendChild(d)});
+ const a=sideNames('afuera'),d=sideNames('adentro');
+ $('sideCount').textContent='Afuera: '+(a.join(', ')||'nadie (karaoke)')+
+  ' · Adentro: '+(d.join(', ')||'nadie (karaoke)')}
+async function verseMelody(){if(!$('verseMelody').checked)return;
+ audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+ if(audioCtx.state==='suspended')await audioCtx.resume();
+ const mel=['E4','G4','A4','G4','E4','D4','E4','G4','E4'];let t=audioCtx.currentTime+.08;
+ for(const n of mel){tone(N[n],t,.4);t+=.44}}
+function speakVerse(txt,force){return;
+ if(!force&&!$('verseVoice').checked&&!$('tts').checked)return;
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt.replace(/\n/g,' '));
+ u.lang='es-MX';u.rate=.92;speechSynthesis.speak(u)}
+function showVerse(){clearTimeout(verseTimer);
+ if(verseI<0){$('verseWho').textContent='';$('verseTxt').textContent='Elijan lados y toquen «Empezar el canto».';return}
+ if(verseI>=VERSES.length){$('verseWho').textContent='🎉 ¡Entren, peregrinos!';
+  $('verseTxt').textContent='Se abrieron las puertas.\n¡Que empiece la fiesta!';
+  $('verseTxt').className='verse todos';$('verseMsg').textContent='Fin del canto. Sigan con los juegos.';
+  setMood('contento','¡posada concedida!');speakVerse('Entren, peregrinos. ¡Que empiece la fiesta!',true);return}
+ const v=VERSES[verseI],names=v.side==='todos'?[]:sideNames(v.side);
+ const device=v.side!=='todos'&&!names.length;
+ $('verseWho').textContent=(v.side==='afuera'?'🌙 Cantan los de AFUERA':v.side==='adentro'?'🏠 Responden los de ADENTRO':'🎶 Cantan TODOS')+
+  (names.length?' · '+names.join(', '):device?' · lo marca el karaoke':'');
+ $('verseTxt').className='verse '+v.side;karaoke(v.txt);
+ $('verseMsg').textContent='Estrofa '+(verseI+1)+' de '+VERSES.length+
+  (device?' — este lado quedó vacío: el karaoke marca la letra y avanza solo.':' — toquen «Siguiente estrofa» al terminar de cantar.');
+ setMood(v.side==='todos'?'contento':'pensando','cantando la posada');
+ verseMelody();speakVerse(v.txt,device);
+ if(device)verseTimer=setTimeout(()=>{verseI++;showVerse()},7000)}
+$('verseStart').onclick=()=>{verseI=0;showVerse()};
+$('verseNext').onclick=()=>{if(verseI<0)verseI=0;else verseI++;showVerse()};
+$('verseRestart').onclick=()=>{verseI=-1;showVerse();renderSides()};
+renderSides();
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+
+<script>
+/* ===== v2 Felix: una pantalla, juegos por participante, preguntas secretas ===== */
+function shuffle(a){return a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])}
+const firstName=n=>String(n).trim().split(/\s+/)[0];
+let scores={}; participants.forEach(p=>scores[p.name]=0);
+function addScore(name,n){if(name){scores[name]=(scores[name]||0)+n}}
+/* preguntas al final de cada sección, modal, por participante en orden */
+const STAGE_Q={chat:['llegada','letania'],peregrinos:[],games:['ruleta','trivia'],gift:['regalo','sinregalo'],virgin:['deseo','dificultad']};
+let qQueue=[],qDone=null,qAnswered=0;
+function askStage(stage,done){
+ const ids=STAGE_Q[stage]||[]; qQueue=[];
+ qAnswered=0;participants.forEach(p=>shuffle(ids.filter(id=>p.answers[id]===undefined)).forEach(id=>qQueue.push([p,id])));
+ qDone=done; nextQ();
+}
+function nextQ(){
+ const m=$('qModal');
+ if(!qQueue.length){const d=qDone;qDone=null;
+  if(d){$('qWho').textContent='🎄 ¡Listo!';$('qText').textContent=qAnswered?'Gracias por responder.':'Seguimos con la posada.';
+   $('qProg').textContent='';const box=$('qOpts');box.innerHTML='';
+   const b=document.createElement('button');b.textContent='Continuar →';b.className='btn gold';
+   b.onclick=()=>{m.classList.remove('on');d()};box.appendChild(b);m.classList.add('on')}
+  else m.classList.remove('on');return}
+ const [p,id]=qQueue[0]; const q=PROFILE_QUESTIONS.find(x=>x.id===id);
+ $('qWho').textContent='🎄 '+p.name+', una pregunta para ti';
+ $('qText').textContent=q.q; $('qProg').textContent='Faltan '+(qQueue.length)+' respuestas';
+ const box=$('qOpts');box.innerHTML='';
+ shuffle(q.opts.map((o,i)=>[o,i])).forEach(([o,i])=>{const b=document.createElement('button');b.textContent=o[0];
+  b.onclick=()=>{p.answers[id]=i;qAnswered++;saveParticipants();qQueue.shift();nextQ()};box.appendChild(b)});
+ m.classList.add('on');
+}
+/* interceptar Siguiente: preguntas de la sección antes de avanzar */
+const stageOfStep=['register','chat','peregrinos','games','gift','virgin'];
+$('stepNext').onclick=()=>{const st=stageOfStep[currentStep];
+ if(st==='games'&&!gamesFinished){nextGameScreen();return}
+ askStage(st,()=>showStep(currentStep+1))};
+$('stepSkip').onclick=()=>showStep(currentStep+1);
+/* Rodolfo: 6 botones con liaison */
+const TOPICS=[
+ {q:'¿Qué es la posada?',a:'Es recrear el camino de María y José buscando alojamiento: nueve noches, del 16 al 24 de diciembre, cantando de puerta en puerta hasta que por fin alguien los recibe.',
+  from:{1:'Ese camino que les contaba empieza, curiosamente, con un viaje como el mío: ',2:'Después de romper pecados a palos, conviene recordar por qué nos reunimos: ',3:'Entre bocado y bocado, la razón de fondo es esta: ',4:'Esos cantos cuentan, en realidad, una historia: ',5:'Y esa reunión tan bonita tiene nombre y origen: '}},
+ {q:'¿De dónde vienes?',a:'Del Polo Norte, donde trabajo con Santa. Pero en diciembre pido vacaciones: las posadas mexicanas tienen mejor ponche que el taller de juguetes.',
+  from:{0:'Quien pide posada también viene de lejos, como yo: ',2:'El que reparte los regalos de esa piñata, por cierto, es mi jefe: ',3:'Ese ponche no existe en mi tierra: ',4:'Esos villancicos se escuchan hasta donde vivo: ',5:'Y para estar con ustedes tuve que viajar: '}},
+ {mood:'pensando',q:'¿Por qué la piñata tiene picos?',a:'La tradicional lleva siete, uno por cada pecado capital. Romperla vendado es vencerlos a ciegas, guiado solo por los cantos de los demás.',
+  from:{0:'En ese camino también hay una batalla simbólica: ',1:'En el Polo Norte no hay piñatas, así que esto me lo enseñaron aquí: ',3:'Y después de comer, toca ganarse el postre a palos: ',4:'El canto de «dale, dale, dale» acompaña justo este momento: ',5:'Parte de estar juntos es también jugar a esto: '}},
+ {q:'¿Qué se come en una posada?',a:'En esta posada se comerá: glorias, sandwichón y ensalada rusa. Mi única condición de anfitrión: que nadie se quede sin probar de todo.',
+  from:{0:'A los peregrinos que por fin reciben, se les ofrece de comer: ',1:'Lo que más extraño cuando vuelvo al norte es esto: ',2:'Y cuando la piñata cae, la mesa ya espera: ',4:'Cantar da hambre, así que hablemos de la mesa: ',5:'Estar juntos también sabe a esto: '}},
+ {q:'¿Y los villancicos?',a:'Son el alma cantada de la fiesta: campana sobre campana, los peces en el río… Y que conste: cantar desafinado también suma, a veces hasta más.',
+  from:{0:'Ese camino se recorre cantando: ',1:'En mi tierra también cantamos, pero otros son los cantos: ',2:'Mientras alguien le da a la piñata, los demás hacen esto: ',3:'Con la panza contenta, lo que sigue es cantar: ',5:'Y estar juntos suena así: '}},
+ {mood:'pensando',q:'¿Qué es lo más bonito de hoy?',a:'No es la piñata ni el ponche: es que están ustedes, en pijama, sin prisa y juntos. Eso no lo trae ningún trineo, se hace en casa.',
+  from:{0:'Al final de ese camino, lo que importa es esto: ',1:'Viajé desde muy lejos por una sola razón: ',2:'Ni todos los dulces de la piñata valen lo que esto: ',3:'Ni el mejor ponche se compara con esto: ',4:'Ni el villancico más bonito dice lo que siento: '}}];
+let topicsUsed=0,prevTopic=-1;
+function rodolfoSay(txt){addMsg(txt,false);speak(txt);setMood('contento','Rodolfo, su anfitrión')}
+function renderRodolfo(){
+ const box=$('rodolfoBtns');box.innerHTML='';
+ TOPICS.forEach((t,i)=>{if(t.done)return;const b=document.createElement('button');b.textContent=t.q;
+  b.onclick=()=>{t.done=true;topicsUsed++;
+   const names=participants.map(p=>firstName(p.name));
+   let txt;
+   if(topicsUsed===1)txt='¡Hola, '+names.join(', ')+'! Soy Rodolfo, su anfitrión esta mañana. '+t.a;
+   else txt=(t.from[prevTopic]||'')+t.a.charAt(0).toLowerCase()+t.a.slice(1);
+   prevTopic=i;
+   if(topicsUsed===TOPICS.length)txt+=' Y ahora sí, '+names.join(', ')+': con la pijama puesta y el ánimo arriba, declaro abierta esta posada. ¡A disfrutar!';
+   setMood(t.mood||'contento','Rodolfo, su anfitrión');rodolfoSay(txt);renderRodolfo()};box.appendChild(b)});
+}
+renderRodolfo();
+/* Juegos: una pantalla por juego */
+const gameCards=[...document.querySelectorAll('#gamesView .grid > .card')];
+const grid=document.querySelector('#gamesView .grid');
+gameCards.forEach((c,i)=>{const d=document.createElement('div');d.className='gameScreen'+(i===0?' on':'');
+ grid.appendChild(d);d.appendChild(c)});
+let gameIdx=0,gamesFinished=false;
+function nextGameScreen(){
+ if(gameIdx<gameCards.length-1){gameCards[gameIdx].parentElement.classList.remove('on');
+  gameIdx++;gameCards[gameIdx].parentElement.classList.add('on');
+  if(gameIdx===3)startLoteriaTurns(); if(gameIdx===4)setupPinata(); if(gameIdx===5)setupBrindis();
+ }else{gamesFinished=true;askStage('games',()=>showStep(currentStep+1))}}
+/* Ruleta: click la endereza sin perder reto; por participante */
+let wheelUpright=false;
+$('wheel').onclick=()=>{if(!wheelUpright){rot=Math.ceil(rot/360)*360;
+ $('wheel').style.transform='rotate('+rot+'deg)';wheelUpright=true}};
+const oldSpin=$('spin').onclick;
+$('spin').onclick=()=>{wheelUpright=false;oldSpin();
+ setTimeout(()=>{const who=$('spinWho').value;},3300)};
+/* Trivia y villancico: una por participante, en orden */
+let triviaTurn=0,carolTurn=0;
+const oldShowTrivia=showTrivia;
+showTrivia=function(){if(participants.length){const p=participants[triviaTurn%participants.length];
+ $('triviaWho').value=p.name;$('triviaQ').dataset.who=p.name}
+ oldShowTrivia();
+ if(participants.length)$('triviaQ').textContent=firstName(participants[triviaTurn%participants.length].name)+': '+$('triviaQ').textContent};
+$('triviaNext').onclick=()=>{triviaTurn++;trI++;showTrivia()};
+const oldShowCarol=showCarol;
+showCarol=function(){carolI=carolTurn%CAROLS.length;oldShowCarol();
+ if(participants.length)$('carolMsg').textContent='Turno de '+firstName(participants[carolTurn%participants.length].name)};
+$('carolNext').onclick=()=>{carolTurn++;showCarol()};
+/* Lotería: imágenes, canto automático, BINGO, gana en 12 turnos todos */
+const LOTERIA=[['🪅','Piñata'],['🍎','Ponche'],['🌺','Nochebuena'],['🦌','Reno'],['🎅','Santa'],['🎄','Árbol'],['🔴','Esfera'],['⭐','Estrella'],['👶','Nacimiento'],['🐑','Pastor'],['👼','Ángel'],['👑','Reyes'],['🍩','Rosca'],['🫔','Tamales'],['🔔','Campana'],['🕯️','Vela'],['🎁','Regalo'],['🧦','Calcetín'],['☃️','Muñeco'],['🛷','Trineo'],['🧝','Duende'],['👑','Corona'],['💡','Luces'],['❄️','Nieve'],['🔥','Chimenea'],['🎭','Pastorela'],['📿','Letanía'],['🍬','Aguinaldo'],['🎶','Villancico'],['🌙','Noche']];
+let lotTurn=0,lotResults=[],lotTimer=null,lotCalled=[],lotCard=[],lotLine=[],lotCount=0,lotDone=false,lotMarked=new Set();
+function shuffle(a){return a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])}
+function lotLineAt(n){const marked=lotCard.map(v=>v===-1||lotCalled.slice(0,n).includes(v));
+ const lines=[];for(let i=0;i<5;i++){lines.push([0,1,2,3,4].map(j=>i*5+j));lines.push([0,1,2,3,4].map(j=>j*5+i))}
+ lines.push([0,6,12,18,24],[4,8,12,16,20]);
+ return lines.some(l=>l.every(i=>marked[i]))}
+function makeLotCard(){for(let intento=0;intento<200;intento++){makeLotCardOnce();if(!lotLineAt(11)&&lotLineAt(12))return}}
+function makeLotCardOnce(){
+ const lines=[];for(let i=0;i<5;i++){lines.push([0,1,2,3,4].map(j=>i*5+j));lines.push([0,1,2,3,4].map(j=>j*5+i))}
+ lines.push([0,6,12,18,24],[4,8,12,16,20]);
+ lotLine=lines[Math.floor(Math.random()*lines.length)];
+ const pool=shuffle(LOTERIA.map((_,i)=>i));
+ lotCard=new Array(25);lotCard[12]=-1;
+ const lineCells=lotLine.filter(i=>i!==12);
+ lineCells.forEach((cell,k)=>lotCard[cell]=pool[k]);
+ let rest=pool.slice(lineCells.length);
+ for(let i=0;i<25;i++)if(lotCard[i]===undefined)lotCard[i]=rest.shift();
+ /* orden de canto: la línea se completa exactamente en la carta 12 */
+ const lineImgs=lineCells.map(c=>lotCard[c]);
+ const others=shuffle(lotCard.filter((v,i)=>v>=0&&!lineImgs.includes(v)));
+ const need=lineImgs.length; /* línea completa exactamente en la carta 12 */
+ lotCalled=[...shuffle([...lineImgs.slice(0,need-1),...others.slice(0,12-need)]),lineImgs[need-1],...shuffle(others.slice(12-need))];
+}
+function renderLot(){
+ const box=$('bingo');box.innerHTML='';
+ lotCard.forEach((v,i)=>{const b=document.createElement('button');
+  b.textContent=v===-1?'⭐':LOTERIA[v][0];b.title=v===-1?'Libre':LOTERIA[v][1];
+  if(v===-1||(lotMarked&&lotMarked.has(i)))b.classList.add('mark');
+  b.onclick=()=>{if(v>=0&&lotCalled.slice(0,lotCount).includes(v)){lotMarked.has(i)?lotMarked.delete(i):lotMarked.add(i);renderLot()}};
+  box.appendChild(b)});
+}
+function lotHasLine(){const marked=lotCard.map((v,i)=>v===-1||lotMarked.has(i));
+ const lines=[];for(let i=0;i<5;i++){lines.push([0,1,2,3,4].map(j=>i*5+j));lines.push([0,1,2,3,4].map(j=>j*5+i))}
+ lines.push([0,6,12,18,24],[4,8,12,16,20]);
+ return lines.some(l=>l.every(i=>marked[i]))}
+function startLoteriaTurns(){lotTurn=0;lotResults=[];startLotPlayer()}
+function startLotPlayer(){
+ if(lotTurn>=participants.length){showLotResults();return}
+ makeLotCard();lotCount=0;lotDone=false;lotMarked=new Set();renderLot();
+ const p=participants[lotTurn];
+ $('bingoCall').textContent='Turno de '+firstName(p.name)+' — pulsa Comenzar';
+ $('drawBingo').textContent='▶ Comenzar';$('newBingo').textContent='¡BINGO!';
+ $('bingoMsg').textContent='';
+}
+$('drawBingo').onclick=()=>{
+ if(lotDone)return;clearInterval(lotTimer);
+ const sing=()=>{if(lotCount>=lotCalled.length){clearInterval(lotTimer);return}
+  const v=lotCalled[lotCount];lotCount++;renderLot();
+  $('bingoCall').textContent=LOTERIA[v][0]+' ¡'+LOTERIA[v][1]+'! ('+lotCount+')';speak(LOTERIA[v][1]);
+  clearInterval(lotTimer);
+  const delay=lotCount<5?5000:(lotCount<10?4000:3000);
+  lotTimer=setInterval(sing,delay)};
+ sing()};
+$('newBingo').onclick=()=>{
+ if(lotDone)return;
+ if(lotHasLine()){lotDone=true;clearInterval(lotTimer);
+  const p=participants[lotTurn];lotResults.push([p.name,lotCount]);addScore(p.name,Math.max(1,20-lotCount));
+  $('bingoMsg').textContent='🎉 ¡BINGO de '+firstName(p.name)+' en '+lotCount+' cartas!';
+  speak('¡Bingo!');setTimeout(()=>{lotTurn++;startLotPlayer()},2500);
+ }else{$('bingoMsg').textContent='Casi… todavía no hay línea completa. Sigue el siguiente participante.';
+  lotDone=true;clearInterval(lotTimer);lotResults.push([participants[lotTurn].name,999]);
+  setTimeout(()=>{lotTurn++;startLotPlayer()},2500)}};
+function showLotResults(){
+ const sorted=[...lotResults].sort((a,b)=>a[1]-b[1]);
+ $('bingoCall').textContent='🏆 Marcador de lotería';
+ $('bingo').innerHTML='';$('bingoMsg').innerHTML=sorted.map((r,i)=>
+  (i+1)+'. '+firstName(r[0])+' — '+(r[1]===999?'sin línea esta vez':r[1]+' cartas')).join('<br>');
+}
+/* Piñata: conteo, click para romper, regalos por puntos */
+function setupPinata(){
+ $('count').innerHTML='🪅';$('startCount').textContent='¡A llenar la piñata!';
+}
+$('startCount').onclick=()=>{
+ let s=10;$('count').textContent=s;
+ $('startCount').textContent='Metiendo los regalos de la posada en la piñata…';
+ audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+ clearInterval(countTimer);
+ countTimer=setInterval(()=>{s--;
+  if(s>0){$('count').textContent=s;tone(880,audioCtx.currentTime,.15)}
+  else{clearInterval(countTimer);$('count').innerHTML='<div id="pinata">🪅</div><div style="font-size:24px">¡Tócala para romperla!</div>';
+   $('pinata').onclick=breakPinata}},1000)};
+function breakPinata(){
+ const ranked=[...participants].sort((a,b)=>(scores[b.name]||0)-(scores[a.name]||0));
+ const boxes=['🎁 Caja grande rectangular','🎁 Caja delgada','🎁 Caja cubo alta'];
+ $('count').innerHTML=ranked.map((p,i)=>'<div class="giftBox">'+(i<3?boxes[i]:'— sin caja —')+'<br>'+firstName(p.name)+' ('+(scores[p.name]||0)+' pts)</div>').join('');
+ speak('¡Se rompió la piñata!');setMood('contento','¡cayeron los regalos!');
+}
+/* Brindis: 20 distintos, ranking por suma ASCII + azar */
+const BRINDIS20=[
+'Por {n}: que el año te traiga salud, calma y ponche caliente.',
+'Brindo por {n} y por seguir reuniéndonos en pijama.',
+'Que {n} tenga un año de puertas que se abren, como en la posada.',
+'Por {n}: que nunca te falte quien te reciba con cariño.',
+'Brindo por {n}, por lo vivido y por lo que viene.',
+'Que {n} camine el año con luz de farol y paso seguro.',
+'Por {n}: salud, familia y motivos para celebrar.',
+'Brindo por {n} y por las tradiciones que nos juntan.',
+'Que {n} reciba este año tanto cariño como el que da.',
+'Por {n}: que la esperanza te acompañe cada mes.',
+'Brindo por {n}, por su risa y por su presencia.',
+'Que {n} tenga noches tranquilas y días alegres.',
+'Por {n}: que lo bueno te encuentre sin buscarlo.',
+'Brindo por {n} y por un año sin prisas.',
+'Que {n} conserve la ilusión de esta noche todo el año.',
+'Por {n}: por tu salud y la de los tuyos.',
+'Brindo por {n}, por los recuerdos y los que faltan por crear.',
+'Que {n} tenga siempre una mesa con familia alrededor.',
+'Por {n}: que el año te trate con la dulzura de esta posada.',
+'Brindo por {n} y por volver a vernos el próximo diciembre.'];
+function setupBrindis(){
+ const ranked=[...participants].map(p=>({p,sum:[...p.name].reduce((a,c)=>a+c.charCodeAt(0),0)}))
+  .sort((a,b)=>b.sum-a.sum);
+ const order=shuffle(BRINDIS20.map((_,i)=>i));
+ $('toastTxt').innerHTML=ranked.map((r,i)=>'🥂 '+BRINDIS20[order[i]].replace('{n}',firstName(r.p.name))).join('<br><br>');
+ $('makeToast').style.display='none';
+}
+</script>
+
+<script>
+/* v3: carita junto al último mensaje, botones de nombres */
+const FACES={idle:'🦌',contento:'😄🦌',pensando:'🤔🦌',sorpresa:'😲🦌',triste:'🥺🦌'};
+const oldAddMsg=addMsg;
+addMsg=function(txt,me){oldAddMsg(txt,me);
+ document.querySelectorAll('.rodolfoFace').forEach(e=>e.remove());
+ if(!me){const rows=document.querySelectorAll('#chat .row');const last=rows[rows.length-1];
+  if(last){const f=document.createElement('span');f.className='rodolfoFace';
+   f.style.cssText='font-size:34px;margin-right:8px;align-self:flex-end;animation:bounce .45s ease-in-out infinite alternate';
+   const svg=hostWrap.querySelector('svg').cloneNode(true);svg.style.width='54px';svg.style.height='54px';
+   f.appendChild(svg);
+   const mood=hostWrap.className.replace('mood-','');
+   if(mood==='pensando'){const o=document.createElement('span');o.textContent='💧';o.style.cssText='position:absolute;top:-8px;right:-4px;font-size:20px';f.style.position='relative';f.appendChild(o)}
+   last.prepend(f);last.scrollIntoView({block:'end'})}}};
+function renderNameBtns(){
+ [['spinNames','spinWho'],['triviaNames','triviaWho']].forEach(([boxId,selId])=>{
+  const box=$(boxId);if(!box)return;box.innerHTML='';
+  participants.forEach(p=>{const b=document.createElement('button');
+   b.textContent=firstName(p.name);
+   if($(selId).value===p.name)b.style.background='#b45309';
+   b.onclick=()=>{$(selId).value=p.name;renderNameBtns()};
+   box.appendChild(b)})});
+}
+renderNameBtns();
+</script>
+
+<script>
+/* v4: peregrinos dos pantallas + karaoke */
+$('toCanto').onclick=()=>{$('sidePick').style.display='none';$('cantoScreen').style.display='block'};
+$('backSides').onclick=()=>{$('cantoScreen').style.display='none';$('sidePick').style.display='block'};
+let karaTimer=null;
+function karaoke(txt){
+ clearInterval(karaTimer);
+ const words=txt.split(/(\s+)/);
+ $('verseTxt').innerHTML=words.map(w=>/\S/.test(w)?'<span class="kw">'+w+'</span>':w.replace(/\n/g,'<br>')).join('');
+ const spans=[...document.querySelectorAll('.kw')];
+ let i=0;
+ const step=()=>{spans.forEach((sp,k)=>{sp.style.color=k<i?'#fbbf24':'';sp.style.fontWeight=k===i-1?'800':''});
+  if(i>spans.length){clearInterval(karaTimer);return}
+  const w=spans[i]?spans[i].textContent:'';i++;
+  /* tempo de pedir posada: sílabas largas en vocales finales */
+  const dur=/[aeiouáéíóú]$/i.test(w)?720:520;
+  clearInterval(karaTimer);karaTimer=setInterval(step,dur)};
+ step();
+}
+</script>
+
+<script>
+/* ===== v5 Felix ===== */
+function participantBtns(boxId,activeName){
+ const box=$(boxId);if(!box)return;box.innerHTML='';
+ participants.forEach(p=>{const b=document.createElement('button');b.textContent=firstName(p.name);
+  b.style.opacity=p.name===activeName?'1':'.35';
+  if(p.name===activeName)b.style.background='#b45309';
+  box.appendChild(b)});
+}
+function stageDoneBtn(label,fn){
+ setTimeout(()=>{const m=$('qModal');$('qWho').textContent='🎄';$('qText').textContent=label;$('qProg').textContent='';
+  const box=$('qOpts');box.innerHTML='';const b=document.createElement('button');
+  b.textContent='Continuar →';b.className='btn gold';
+  b.onclick=()=>{m.classList.remove('on');fn()};box.appendChild(b);m.classList.add('on')},10000);
+}
+/* Rodolfo estados: pensando/espiral en temas difíciles */
+TOPICS.forEach(t=>{if(t.q.includes('piñata'))t.mood='pensando';
+ if(t.q.includes('bonito'))t.mood='sorpresa'});
+/* Ruleta afectuosa: 10 retos, sin repetir, azar, 2 giros por participante */
+const RETOS2=[
+ p=>'Dale un abrazo apretado a '+p,
+ p=>'Dale un beso en la mejilla a '+p,
+ p=>'Apapacha a '+p+' y dile algo bonito',
+ p=>'Dile a '+p+' una cualidad que admiras de esa persona',
+ p=>'Deséale algo bueno para el año a '+p,
+ p=>'Tómale la mano a '+p+' y agradécele algo',
+ p=>'Dile a '+p+' tu recuerdo favorito con esa persona',
+ p=>'Hazle un cumplido sincero a '+p,
+ p=>'Abraza a '+p+' como si no lo vieras hace un año',
+ p=>'Dile a '+p+' por qué te alegra que esté hoy aquí'];
+let retosLeft=shuffle(RETOS2.map((_,i)=>i)),spinsDone=0;
+$('spinAccept').style.display='none';$('spinPass').style.display='none';
+$('spin').onclick=()=>{
+ if(!participants.length)return;
+ const total=participants.length*2;
+ if(spinsDone>=total)return;
+ const who=participants[spinsDone%participants.length];
+ let target=participants[Math.floor(Math.random()*participants.length)];
+ if(participants.length>1)while(target===who)target=participants[Math.floor(Math.random()*participants.length)];
+ participantBtns('spinNames',who.name);
+ rot+=1440+Math.floor(Math.random()*360);wheelUpright=false;
+ $('wheel').style.transform='rotate('+rot+'deg)';
+ setTimeout(()=>{const r=RETOS2[retosLeft.pop()%RETOS2.length](firstName(target.name));
+  $('wheelTxt').textContent=firstName(who.name)+': '+r;
+  addScore(who.name,5);spinsDone++;
+  $('spin').textContent=spinsDone>=total?'¡Todos jugaron!':'Girar la ruleta ('+(spinsDone+1)+'/'+total+')';
+  if(spinsDone>=total)stageDoneBtn('Terminaron los retos de la ruleta.',()=>nextGameScreen());
+ },3250);
+};
+/* Trivia: 20 preguntas, 10 al azar, quién al azar, verde/rojo, puntos */
+const TRIVIA20=[...TRIVIA,
+['¿Qué se canta pidiendo posada?',['La letanía','El himno','Las mañanitas'],0,'La letanía de pedir posada.'],
+['¿Cuántas noches duran las posadas?',['Siete','Nueve','Doce'],1,'Nueve, del 16 al 24.'],
+['¿Qué fruta lleva el ponche?',['Tejocote','Mango','Sandía'],0,'Tejocote y caña.'],
+['¿Quiénes piden posada en el canto?',['Los pastores','María y José','Los Reyes'],1,'María y José.'],
+['¿Qué se pone sobre el árbol?',['Una estrella','Un sombrero','Una piñata'],0,'La estrella.'],
+['¿Qué dulce se parte en enero?',['La rosca','El pan de muerto','La concha'],0,'La rosca de Reyes.'],
+['¿Cómo se llama el canto de «dale, dale»?',['Para la piñata','Para dormir','Para la lotería'],0,'Acompaña la piñata.'],
+['¿Qué bebida se hace con maíz y chocolate?',['Champurrado','Café','Té'],0,'El champurrado.'],
+['¿Qué animal anunció el nacimiento?',['El gallo','El burro','El gato'],0,'Según la tradición, el gallo.'],
+['¿De qué color es la nochebuena?',['Azul','Roja','Morada'],1,'Roja, clásica.'],
+['¿Qué se cuelga en la chimenea?',['Calcetines','Sombreros','Guantes'],0,'Calcetines para Santa.'],
+['¿Quién trae regalos el 6 de enero?',['Santa','Los Reyes Magos','El Niño Dios'],1,'Los Reyes Magos.']];
+let triviaAsked=0,triviaOrder=shuffle(TRIVIA20.map((_,i)=>i));
+function showTrivia2(){
+ if(triviaAsked>=10){$('triviaQ').textContent='¡Terminó la trivia!';$('triviaOpts').innerHTML='';
+  stageDoneBtn('Terminó la trivia navideña.',()=>nextGameScreen());return}
+ const who=participants[Math.floor(Math.random()*participants.length)];
+ participantBtns('triviaNames',who?who.name:'');
+ const [q,opts,ok,why]=TRIVIA20[triviaOrder[triviaAsked]];
+ $('triviaQ').textContent=(who?firstName(who.name)+': ':'')+q;
+ const box=$('triviaOpts');box.innerHTML='';
+ shuffle(opts.map((o,i)=>[o,i])).forEach(([o,i])=>{const b=document.createElement('button');b.textContent=o;
+  b.onclick=()=>{const good=i===ok;
+   b.style.background=good?'#bbf7d0':'#fecaca';b.style.color='#1c1917';
+   if(who)addScore(who.name,good?10:-5);
+   $('triviaScore').textContent=(good?'✅ ¡Correcto! +10 ':'❌ −5 ')+why;
+   box.querySelectorAll('button').forEach(x=>x.disabled=true);
+   triviaAsked++;setTimeout(showTrivia2,2600)};
+  box.appendChild(b)});
+}
+showTrivia=showTrivia2;$('triviaNext').style.display='none';
+/* Villancicos: melodías reconocibles, botones de participantes */
+CAROLS[0].notes=['E4','G4','G4','A4','G4','F4','E4','D4','E4','F4','G4','E4','E4','G4','G4','A4','G4','F4','E4','D4','C4'];
+CAROLS[2].notes=['G4','A4','G4','E4','G4','A4','G4','E4','D5','D5','B4','C5','C5','G4','A4','B4','A4','G4','F4','E4'];
+const carolNames=document.createElement('div');carolNames.className='chips';carolNames.id='carolNames';
+$('playCarol').before(carolNames);
+const oldShowCarol2=showCarol;
+showCarol=function(){oldShowCarol2();
+ const who=participants[carolTurn%Math.max(1,participants.length)];
+ participantBtns('carolNames',who?who.name:'');
+ if(who)$('carolMsg').textContent='Turno de '+firstName(who.name)+' de adivinar'};
+/* Bingo: explicación inicial + música de fondo */
+const bingoIntro=document.createElement('p');bingoIntro.className='small';
+bingoIntro.textContent='Mecánica: se cantan cartas; marca en tu cartón las que salgan. Gana quien complete primero una fila horizontal, vertical o diagonal y apriete ¡BINGO! Si aprietas sin línea o marcaste alguna incorrecta, pierdes el turno.';
+
+let bingoMusicTimer=null;
+function bingoMusic(on){clearInterval(bingoMusicTimer);if(!on)return;
+ audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+ if(audioCtx.state==='suspended')audioCtx.resume();
+ const chords=[[261,329,392],[349,440,523],[392,493,587],[261,329,392]];let i=0;
+ const step=()=>{chords[i%4].forEach(f=>tone(f,audioCtx.currentTime,1.6));i++};
+ step();bingoMusicTimer=setInterval(step,1700)}
+const oldDraw=$('drawBingo').onclick;
+$('drawBingo').onclick=()=>{bingoMusic(true);oldDraw()};
+/* Piñata: palabras por segundo, golpes 5-10, 3 niveles, loot boxes */
+const PINATA_WORDS=['Metiendo dulces…','¡Más regalos!','Cerrando la piñata…','Amarrando la cuerda…','Colgándola alto…','Preparando el palo…','Vendando los ojos…','¡Todos a cantar!','Dale, dale, dale…','¡No pierdas el tino!'];
+let pinataHits=0,pinataNeed=7;
+$('startCount').onclick=()=>{
+ let s=10;pinataHits=0;pinataNeed=5+Math.floor(Math.random()*6);
+ audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+ if(audioCtx.state==='suspended')audioCtx.resume();
+ clearInterval(countTimer);
+ const show=()=>{$('count').innerHTML='<div style="font-size:44px;animation:bounce .5s ease-in-out infinite alternate">'+PINATA_WORDS[10-s]+'</div><div>'+s+'</div>'};
+ show();
+ countTimer=setInterval(()=>{s--;
+  if(s>0){show();tone(880,audioCtx.currentTime,.15)}
+  else{clearInterval(countTimer);
+   $('count').innerHTML='<div id="pinata" style="font-size:130px;cursor:pointer">🪅</div><div style="font-size:24px">¡Tócala para darle!</div>';
+   $('pinata').onclick=hitPinata}},1000)};
+function hitPinata(){
+ pinataHits++;tone(180,audioCtx.currentTime,.2);
+ const lvl=pinataHits>=pinataNeed?3:(pinataHits>=pinataNeed*0.66?2:(pinataHits>=pinataNeed*0.33?1:0));
+ const faces=['🪅','🪅','🪅','🪅'];
+ $('pinata').textContent=faces[lvl];
+ $('pinata').style.transform='rotate('+(Math.random()*20-10)+'deg) scale('+(1+lvl*0.08)+')';
+ if(pinataHits>=pinataNeed)breakPinata2();
+}
+function breakPinata2(){
+ const ranked=[...participants].sort((a,b)=>(scores[b.name]||0)-(scores[a.name]||0));
+ const shapes=[
+  'width:170px;height:110px;background:linear-gradient(135deg,#b91c1c,#7f1d1d)',
+  'width:150px;height:70px;background:linear-gradient(135deg,#166534,#14532d)',
+  'width:105px;height:120px;background:linear-gradient(135deg,#b45309,#92400e)'];
+ const order=shuffle([0,1,2]);
+ $('count').innerHTML='<div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">'+
+  order.map(k=>{const p=ranked[k];return '<div style="text-align:center"><div style="'+shapes[k]+';border:4px solid #fbbf24;border-radius:12px;display:grid;place-items:center;font-size:34px">🎀</div><b>'+(p?firstName(p.name):'—')+'</b></div>'}).join('')+'</div>';
+ speak('');setMood('contento','¡cayeron los regalos!');
+ stageDoneBtn('Se rompió la piñata.',()=>nextGameScreen());
+}
+/* Brindis por persona, seed, manual, Listo */
+let brindisIdx=0,brindisDone=new Set();
+function brindisFor(p){
+ const ranked=[...participants].map(x=>({x,sum:[...x.name].reduce((a,c)=>a+c.charCodeAt(0),0)})).sort((a,b)=>b.sum-a.sum);
+ const order=shuffle(BRINDIS20.map((_,i)=>i));
+ const pos=ranked.findIndex(r=>r.x===p);
+ return BRINDIS20[order[pos]].replace('{n}',firstName(p.name));
+}
+function renderBrindisBtns(){
+ let box=$('brindisNames');
+ if(!box){box=document.createElement('div');box.className='chips';box.id='brindisNames';$('toastTxt').before(box)}
+ box.innerHTML='';
+ participants.forEach((p,i)=>{const b=document.createElement('button');b.textContent=firstName(p.name);
+  b.style.opacity=i===brindisIdx?'1':'.45';
+  if(i===brindisIdx)b.style.background='#b45309';
+  b.onclick=()=>{brindisIdx=i;renderBrindisBtns()};box.appendChild(b)});
+}
+setupBrindis=function(){brindisIdx=0;brindisDone=new Set();$('toastTxt').textContent='';
+ $('makeToast').style.display='';renderBrindisBtns()};
+$('makeToast').onclick=()=>{
+ const p=participants[brindisIdx];if(!p)return;
+ $('toastTxt').textContent='🥂 '+brindisFor(p);
+ brindisDone.add(p.name);
+ if(brindisDone.size>=participants.length){
+  let listo=$('brindisListo');
+  if(!listo){listo=document.createElement('button');listo.id='brindisListo';listo.className='btn gold';
+   listo.textContent='¿Listo?';$('makeToast').after(listo);
+   listo.onclick=()=>stageDoneBtn('Terminaron los brindis.',()=>nextGameScreen())}
+  listo.style.display='';
+ }else{brindisIdx=(brindisIdx+1)%participants.length}
+ renderBrindisBtns();
+};
+/* Música intercambio: villancico con acordes */
+giftMusicToggle=function(force){musicOn=force!==undefined?force:!musicOn;
+ $('giftMusic').textContent='🎵 Música: '+(musicOn?'encendida':'apagada');
+ clearInterval(musicTimer);
+ if(musicOn){audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  const mel=[261,329,392,523,493,440,392,329,349,440,523,587,523,440,392,329];
+  const bass=[130,98,110,98];let i=0;
+  const step=()=>{tone(mel[i%mel.length],audioCtx.currentTime,.42);
+   if(i%4===0)tone(bass[(i/4)%4],audioCtx.currentTime,1.6);i++};
+  step();musicTimer=setInterval(step,430)}};
+$('giftMusic').onclick=()=>giftMusicToggle();
+/* fin de etapa Rodolfo/villancico: botón emergente a los 10s tras completar */
+const oldRenderRodolfo=renderRodolfo;
+renderRodolfo=function(){oldRenderRodolfo();
+ if(topicsUsed>=TOPICS.length)stageDoneBtn('Terminó la charla con Rodolfo.',()=>{askStage('chat',()=>showStep(2))})};
+</script>
+
+<script>
+/* Matriz de vírgenes: click 1 quién, click 2 info, todas encontradas = leer */
+let virginFound=new Set();
+$('dealVirgins').onclick=()=>{
+ const names=participants.map(p=>p.name);
+ if(!names.length){$('virginList').textContent='Inscriban primero a los participantes.';return}
+ const people=names.map(name=>participants.find(p=>p.name===name)||{name,answers:{}});
+ virginDeal=assignVirgins(people,VIRGINS,VIRGIN_PROFILES);
+ virginFound=new Set();
+ const byVirgin={};virginDeal.forEach(d=>byVirgin[d.v[0]]=d);
+ const box=$('vcards');box.innerHTML='';
+ VIRGINS.forEach(v=>{
+  const deal=byVirgin[v[0]];
+  const d=document.createElement('div');d.className='vcard';d.dataset.state='0';
+  d.innerHTML='<div class="vinner"><div class="vface vfront"><div>🕊️</div><b></b></div>'+
+   '<div class="vface vback"><div class="who"></div><h3></h3><p class="pray"></p><p class="care"></p><p class="why"></p></div></div>';
+  d.querySelector('.vfront b').textContent=v[0];
+  d.querySelector('h3').textContent=v[0];
+  d.querySelector('.pray').textContent='«'+v[1]+'»';
+  d.querySelector('.care').textContent='✨ '+v[2];
+  d.onclick=()=>{
+   const allFound=virginFound.size>=virginDeal.length;
+   if(d.classList.contains('big')){d.classList.remove('big');return}
+   if(allFound){d.classList.add('flip','big');
+    d.querySelector('.who').textContent=deal?'Para '+deal.p:'Sin asignar';
+    d.querySelector('.why').textContent=deal?deal.why:'';return}
+   if(d.dataset.state==='0'){
+    d.dataset.state='1';d.classList.add('flip');
+    if(deal){virginFound.add(deal.p);
+     d.querySelector('.who').innerHTML='✨ Le tocó a <b>'+deal.p+'</b>';
+     d.querySelector('.why').textContent='Toca otra vez para ver su tarjeta.';
+     d.querySelector('.pray').textContent='';d.querySelector('.care').textContent='';
+    }else{d.querySelector('.who').textContent='';
+     d.querySelector('.why').textContent='';d.querySelector('.pray').textContent='';d.querySelector('.care').textContent=''}
+    $('virginList').textContent='Encontradas '+virginFound.size+' de '+virginDeal.length+'.';
+   }else if(deal){
+    d.classList.add('big');
+    d.querySelector('.pray').textContent='«'+v[1]+'»';
+    d.querySelector('.care').textContent='✨ '+v[2];
+    d.querySelector('.why').textContent=deal.why;
+   }else d.classList.remove('flip'),d.dataset.state='0';
+  };
+  box.appendChild(d)});
+ $('virginList').textContent='Toquen cualquier tarjeta para voltearla. Encontradas 0 de '+virginDeal.length+'.';
+};
+</script>
+
+<script>
+/* ===== v7 ===== */
+/* Rodolfo: pensando y espiral visibles */
+TOPICS[2].mood='pensando';TOPICS[5].mood='pensando';TOPICS[4].mood='sorpresa';
+const oldSay=rodolfoSay;
+rodolfoSay=function(txt){addMsg(txt,false)};
+const oldRender2=renderRodolfo;
+renderRodolfo=function(){oldRender2();
+ [...$('rodolfoBtns').children].forEach(b=>{const t=TOPICS.find(x=>x.q===b.textContent);
+  if(!t)return;const old=b.onclick;
+  b.onclick=()=>{old();setMood(t.mood||'contento','Rodolfo');
+   const face=document.querySelector('.row:last-child .face');
+   if(face){const o=document.createElement('span');
+    o.textContent=t.mood==='sorpresa'?'🌀🌀':(t.mood==='pensando'?'💧':'');
+    o.style.cssText='position:absolute;top:-14px;left:2px;font-size:22px';
+    face.style.position='relative';face.appendChild(o)}}})};
+renderRodolfo();
+/* nombres no seleccionables, pre-encendido */
+participantBtns=function(boxId,activeName){
+ const box=$(boxId);if(!box)return;box.innerHTML='';
+ participants.forEach(p=>{const b=document.createElement('button');b.textContent=firstName(p.name);
+  b.disabled=true;b.style.opacity=p.name===activeName?'1':'.35';
+  if(p.name===activeName)b.style.background='#b45309';box.appendChild(b)})};
+function prelightSpin(){if(participants.length)
+ participantBtns('spinNames',participants[spinsDone%participants.length].name)}
+prelightSpin();
+const oldSpinClick=$('spin').onclick;
+$('spin').onclick=()=>{oldSpinClick();setTimeout(prelightSpin,3400)};
+/* trivia color forzado y avance */
+const oldShowTrivia2=showTrivia2;
+showTrivia2=function(){oldShowTrivia2();
+ [...$('triviaOpts').children].forEach(b=>{const old=b.onclick;
+  b.onclick=()=>{old();const good=b.style.background.includes('187');
+   b.style.cssText='background:'+(good?'#86efac':'#fca5a5')+'!important;color:#1c1917!important;font-size:22px'}})};
+showTrivia=showTrivia2;
+/* piñata: ocultar botón, crece al acercarse */
+const oldStartCount=$('startCount').onclick;
+$('startCount').onclick=()=>{$('startCount').style.display='none';oldStartCount()};
+const oldHit=hitPinata;
+hitPinata=function(){oldHit();const p=$('pinata');
+ if(p)p.style.fontSize=(130+pinataHits*22)+'px'};
+/* brindis semilla fija + nombre opcional + listo */
+const brindisSeedOrder=shuffle(BRINDIS20.map((_,i)=>i));
+brindisFor=function(p){
+ const ranked=[...participants].map(x=>({x,sum:[...x.name].reduce((a,c)=>a+c.charCodeAt(0),0)})).sort((a,b)=>b.sum-a.sum);
+ const pos=ranked.findIndex(r=>r.x===p);
+ return BRINDIS20[brindisSeedOrder[pos]].replace('{n}',firstName(p.name))};
+const oldMakeToast=$('makeToast').onclick;
+$('makeToast').onclick=()=>{
+ const opt=$('toastName').value.trim();
+ if(opt){const sum=[...opt].reduce((a,c)=>a+c.charCodeAt(0),0);
+  $('toastTxt').textContent='🥂 '+BRINDIS20[sum%BRINDIS20.length].replace('{n}',firstName(opt));return}
+ oldMakeToast();
+ const listo=$('brindisListo');
+ if(listo)listo.onclick=()=>{listo.style.display='none';
+  stageDoneBtn('Terminaron los brindis.',()=>nextGameScreen())};
+};
+/* instrucciones emergentes grandes por etapa */
+const STAGE_INFO={
+ chat:['💬 Charla con Rodolfo','Toquen los botones para conversar con Rodolfo. Cada botón desaparece al usarlo.'],
+ peregrinos:['🕯️ Peregrinos','Cada quien elige afuera o adentro. Luego cantan siguiendo la letra marcada, tipo karaoke.'],
+ ruleta:['🎡 Ruleta de retos','Giren la ruleta: sale un reto afectuoso para el participante encendido. Todos juegan dos veces y todos ganan puntos.'],
+ trivia:['❓ Trivia','Contesta el participante encendido. Acierto +10, fallo −5. Son 10 preguntas.'],
+ villancico:['🎵 Villancico','Escuchen la melodía y adivinen. Contesta el participante encendido.'],
+ loteria:['🫘 Lotería','Marquen en su cartón las cartas que salgan. Completen fila, columna o diagonal y aprieten ¡BINGO!'],
+ pinata:['🪅 Piñata','Esperen la cuenta y toquen la piñata para darle golpes hasta romperla.'],
+ brindis:['🥂 Brindis','Generen el brindis de cada participante. Al final, ¿Listo?'],
+ intercambio:['🎁 Intercambio','Sigan las instrucciones: los regalos se mueven, se intercambian y al final cada quien se queda con lo que tenga.'],
+ virgenes:['🕊️ Tarjetas','Volteen tarjetas para descubrir a quién le tocó cada una.']};
+const oldShowStep=showStep;
+showStep=function(n){oldShowStep(n);
+ const key=['registro','chat','peregrinos','juegos','intercambio','virgenes'][n];
+ const info=STAGE_INFO[key];if(!info)return;
+ const m=$('qModal');$('qWho').textContent=info[0];
+ $('qWho').style.fontSize='40px';$('qText').textContent=info[1];
+ $('qText').style.fontSize='28px';$('qText').style.lineHeight='1.5';$('qProg').textContent='';
+ const box=$('qOpts');box.innerHTML='';const b=document.createElement('button');
+ b.textContent='¡Entendido, a empezar!';b.className='btn gold';b.style.fontSize='26px';
+ b.onclick=()=>m.classList.remove('on');box.appendChild(b);m.classList.add('on')};
+/* vírgenes: no asignada vacía, asignada solo nombre primero */
+const oldDeal=$('dealVirgins').onclick;
+$('dealVirgins').onclick=()=>{oldDeal();
+ [...$('vcards').children].forEach(d=>{
+  const back=d.querySelector('.vback');if(!back)return;
+  const who=back.querySelector('.who')})};
+</script>
+
+<script>
+/* ===== v8: reescritura limpia de trivia/modal/piñata/brindis ===== */
+function stageModal(title,text){
+ const m=$('qModal');$('qWho').textContent=title;$('qWho').style.fontSize='40px';
+ $('qText').textContent=text;$('qText').style.fontSize='28px';$('qText').style.lineHeight='1.5';
+ $('qProg').textContent='';const box=$('qOpts');box.innerHTML='';
+ const b=document.createElement('button');b.textContent='¡Entendido, a empezar!';
+ b.className='btn gold';b.style.fontSize='26px';
+ b.onclick=()=>m.classList.remove('on');box.appendChild(b);m.classList.add('on');
+}
+const GAME_INFO=[
+ ['🎡 Ruleta de retos','Giren la ruleta: sale un reto afectuoso para el participante encendido. Todos juegan dos veces y todos ganan puntos.'],
+ ['❓ Trivia navideña','Contesta el participante encendido. Acierto +10, fallo −5. Son 10 preguntas.'],
+ ['🎵 Adivina el villancico','Escuchen la melodía y adivinen. Contesta el participante encendido.'],
+ ['🫘 Lotería','Se cantan cartas; marquen en su cartón las que salgan. Gana quien complete fila, columna o diagonal y apriete ¡BINGO! Si aprietan sin línea o marcaron alguna incorrecta, pierden.'],
+ ['🪅 Piñata','Esperen la cuenta y toquen la piñata para darle golpes hasta romperla.'],
+ ['🥂 Brindis','Generen el brindis de cada participante. Al final, ¿Listo?']];
+const oldNextGame=nextGameScreen;
+nextGameScreen=function(){oldNextGame();
+ if(gameIdx<GAME_INFO.length)stageModal(GAME_INFO[gameIdx][0],GAME_INFO[gameIdx][1])};
+/* Trivia limpia */
+triviaAsked=0;triviaOrder=shuffle(TRIVIA20.map((_,i)=>i));
+showTrivia2=function(){
+ if(triviaAsked>=10){$('triviaQ').textContent='¡Terminó la trivia!';$('triviaOpts').innerHTML='';
+  stageDoneBtn('Terminó la trivia navideña.',()=>nextGameScreen());return}
+ const who=participants.length?participants[Math.floor(Math.random()*participants.length)]:null;
+ participantBtns('triviaNames',who?who.name:'');
+ const [q,opts,ok,why]=TRIVIA20[triviaOrder[triviaAsked]];
+ $('triviaQ').textContent=q;
+ const box=$('triviaOpts');box.innerHTML='';
+ shuffle(opts.map((o,i)=>[o,i])).forEach(([o,i])=>{
+  const b=document.createElement('button');b.textContent=o;b.style.fontSize='24px';
+  b.onclick=()=>{
+   const good=i===ok;
+   b.style.setProperty('background',good?'#86efac':'#fca5a5','important');
+   b.style.setProperty('color','#1c1917','important');
+   if(who)addScore(who.name,good?10:-5);
+   $('triviaScore').textContent=(good?'✅ ¡Correcto! +10 ':'❌ −5 ')+why;
+   box.querySelectorAll('button').forEach(x=>x.disabled=true);
+   triviaAsked++;setTimeout(showTrivia2,2800)};
+  box.appendChild(b)})};
+showTrivia=showTrivia2;showTrivia2();
+/* Villancicos con ritmo: [nota, tiempos] */
+const FREQ={C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25};
+CAROLS[0].seq=[['E4',1],['G4',1],['G4',1],['A4',1],['G4',1],['F4',1],['E4',1],['D4',1],['E4',2],['F4',1],['G4',1],['E4',2]];
+CAROLS[1].seq=[['E4',1],['E4',1],['E4',2],['E4',1],['E4',1],['E4',2],['E4',1],['G4',1],['C4',1.5],['D4',.5],['E4',4]];
+CAROLS[2].seq=[['G4',1],['A4',1],['G4',1],['E4',1],['G4',1],['A4',1],['G4',1],['E4',1],['D5',2],['B4',2],['C5',2],['G4',2]];
+$('playCarol').onclick=()=>{
+ audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+ if(audioCtx.state==='suspended')audioCtx.resume();
+ let t=audioCtx.currentTime+.05;const beat=.42;
+ CAROLS[carolI].seq.forEach(([n,d])=>{tone(FREQ[n],t,d*beat*.92);t+=d*beat})};
+/* Piñata: tilt sin acercar; crece solo al romperse por niveles */
+hitPinata=function(){
+ pinataHits++;tone(180,audioCtx.currentTime,.2);
+ const lvl=pinataHits>=pinataNeed?3:(pinataHits>=pinataNeed*0.66?2:(pinataHits>=pinataNeed*0.33?1:0));
+ const p=$('pinata');if(!p)return;
+ p.textContent='🪅';
+ p.style.fontSize=(130+lvl*35)+'px';
+ p.style.transform='rotate('+(Math.random()*24-12)+'deg)';
+ if(pinataHits>=pinataNeed)breakPinata2()};
+/* Brindis listo inmediato */
+const oldMake8=$('makeToast').onclick;
+$('makeToast').onclick=()=>{oldMake8();
+ const listo=$('brindisListo');
+ if(listo)listo.onclick=()=>{listo.style.display='none';
+  const m=$('qModal');$('qWho').textContent='🥂';$('qText').textContent='Terminaron los brindis.';
+  $('qProg').textContent='';const box=$('qOpts');box.innerHTML='';
+  const b=document.createElement('button');b.textContent='Continuar →';b.className='btn gold';
+  b.onclick=()=>{m.classList.remove('on');nextGameScreen()};
+  box.appendChild(b);m.classList.add('on')}};
+</script>
+
+<script>
+/* v9: nombres arriba siempre + modal intercambio/vírgenes */
+const nameBar=document.createElement('div');nameBar.id='nameBar';
+nameBar.style.cssText='position:sticky;top:0;z-index:50;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:8px;background:rgba(20,40,25,.92)';
+document.body.prepend(nameBar);
+function renderNameBar(active){
+ nameBar.innerHTML='';
+ participants.forEach(p=>{const b=document.createElement('button');
+  b.textContent=firstName(p.name);b.disabled=true;
+  b.style.cssText='font-size:22px;padding:8px 18px;border-radius:999px;border:2px solid #fbbf24;'+
+   (p.name===active?'background:#b45309;color:#fff;opacity:1':'background:#14532d;color:#fdf6e3;opacity:.45');
+  nameBar.appendChild(b)})}
+const oldPB=participantBtns;
+participantBtns=function(boxId,active){oldPB(boxId,active);renderNameBar(active)};
+setInterval(()=>{if(nameBar.children.length!==participants.length)renderNameBar()},800);
+renderNameBar();
+const oldShow9=showStep;
+showStep=function(n){oldShow9(n);renderNameBar();
+ if(n===4)stageModal('🎁 Intercambio de regalos','Sigan las instrucciones: los regalos se mueven, se intercambian y al final cada quien se queda con lo que tenga.');
+ if(n===5)stageModal('🕊️ Tarjetas de vírgenes','Volteen tarjetas para descubrir a quién le tocó cada una. Primero solo el nombre; otro toque muestra su información.')};
+</script>
+
+<script>
+/* v10 */
+document.body.prepend(nameBar);
+nameBar.style.position='fixed';nameBar.style.top='0';nameBar.style.left='0';nameBar.style.right='0';
+document.body.style.paddingTop='64px';
+/* Rodolfo pensando/espiral grande y visible sobre el chat */
+const moodBig=document.createElement('div');moodBig.id='moodBig';
+moodBig.style.cssText='text-align:center;font-size:64px;min-height:76px';
+$('chat').before(moodBig);
+const oldRender10=renderRodolfo;
+renderRodolfo=function(){oldRender10();
+ [...$('rodolfoBtns').children].forEach(b=>{const t=TOPICS.find(x=>x.q===b.textContent);
+  if(!t)return;const old=b.onclick;
+  b.onclick=()=>{old();
+   moodBig.textContent=t.mood==='pensando'?'🤔💧':(t.mood==='sorpresa'?'😵‍💫🌀🌀':'😄');
+   setMood(t.mood||'contento','Rodolfo')}})};
+renderRodolfo();
+/* trivia primera pregunta con participante encendido */
+const oldAdd=$('addParticipant').onclick;
+$('addParticipant').onclick=()=>{oldAdd();renderNameBar();
+ if(triviaAsked===0)showTrivia2()};
+/* siguiente no reactiva ventana */
+let stageDoneShown={};
+const oldStageDone=stageDoneBtn;
+stageDoneBtn=function(label,fn){if(stageDoneShown[label])return;stageDoneShown[label]=1;oldStageDone(label,fn)};
+/* vírgenes: participante debajo del nombre de la virgen */
+const oldDeal10=$('dealVirgins').onclick;
+$('dealVirgins').onclick=()=>{oldDeal10();
+ [...$('vcards').children].forEach(d=>{
+  const front=d.querySelector('.vfront');if(!front)return;
+  const who=d.querySelector('.who');
+  const tag=document.createElement('div');tag.className='vwho';
+  tag.style.cssText='font-size:18px;color:#fbbf24;font-weight:800';
+  front.appendChild(tag);
+  const obs=new MutationObserver(()=>{tag.textContent=who.textContent.replace('✨ Le tocó a ','').replace('Para ','')});
+  obs.observe(who,{childList:true,characterData:true,subtree:true})})};
+</script>
+
+<script>
+/* ===== v11: auditoría punto por punto de la lista de Felix 22:34 ===== */
+/* 1) Nombres ARRIBA de todo: barra fija sobre header y sobre la ventana
+      emergente; fuera los nombres repetidos dentro de cada juego. */
+nameBar.style.zIndex='70';
+const st11=document.createElement('style');
+st11.textContent='#spinNames,#triviaNames,#carolNames,#brindisNames{display:none!important}'
+ +'main{height:calc(100vh - 212px)}'
+ +'.giftBox{animation:none!important}';
+document.head.appendChild(st11);
+/* el participante encendido también en brindis y lotería, en la barra de arriba */
+const oldRenderBrindis11=renderBrindisBtns;
+renderBrindisBtns=function(){oldRenderBrindis11();
+ const p=participants[brindisIdx];if(p)renderNameBar(p.name)};
+const oldStartLot11=startLotPlayer;
+startLotPlayer=function(){oldStartLot11();
+ const p=participants[lotTurn];if(p)renderNameBar(p.name)};
+/* 2) Instrucciones: ventana temporal SOLO la primera vez que se entra a
+      cada etapa/juego; «Siguiente» o volver atrás no la reactiva. */
+const shownStageModal11=new Set();
+const oldStageModal11=stageModal;
+stageModal=function(title,text){
+ if(shownStageModal11.has(title))return;
+ shownStageModal11.add(title);oldStageModal11(title,text)};
+const shownStep11=new Set();
+const oldShowStep11=showStep;
+showStep=function(n){
+ const repeat=shownStep11.has(n);shownStep11.add(n);
+ oldShowStep11(n);
+ if(repeat){$('qModal').classList.remove('on');return}
+ if(n===3&&gameIdx===0)stageModal(GAME_INFO[0][0],GAME_INFO[0][1])};
+/* 3) Fuera instrucciones duplicadas en la pantalla de la actividad
+      (ya van en la ventana emergente de entrada). */
+document.querySelectorAll('#giftView > .card > p.small, #virginView > .card > p.small')
+ .forEach(e=>{if(!e.id)e.style.display='none'});
+[...document.querySelectorAll('#gamesView p.small')]
+ .forEach(e=>{if(e.textContent.includes('Escucha la melodía')||e.textContent.includes('¿A quién le tocó'))e.style.display='none'});
+/* 4) Trivia: la primera pregunta (y cada una) dice para quién es. */
+const oldShowTrivia11=showTrivia2;
+showTrivia2=function(){oldShowTrivia11();
+ if(triviaAsked<10&&participants.length){
+  const active=[...nameBar.children].find(b=>b.style.opacity==='1');
+  const q=$('triviaQ');
+  if(active&&!q.textContent.startsWith(active.textContent+':'))
+   q.textContent=active.textContent+': '+q.textContent}};
+showTrivia=showTrivia2;
+if(triviaAsked===0&&participants.length)showTrivia2();
+/* 5) Rodolfo reno pensando / ojos en espiral: el SVG del reno, no un emoji.
+      Pensando: mirada arriba, 💭💧 y balanceo. Espiral: 🌀🌀 sobre los ojos. */
+function rodolfoSVG11(mood){
+ const svg=hostWrap.querySelector('svg').cloneNode(true);
+ svg.style.width='76px';svg.style.height='76px';
+ const eyes=svg.querySelectorAll('circle');
+ /* círculos: pompón, ojo, ojo, nariz */
+ if(mood==='sorpresa'){
+  [eyes[1],eyes[2]].forEach(c=>c.setAttribute('opacity','0'));
+  [[26,60],[50,60]].forEach(([x,y])=>{
+   const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+   t.setAttribute('x',x);t.setAttribute('y',y);t.setAttribute('font-size','17');
+   t.textContent='🌀';svg.appendChild(t)});
+ }else if(mood==='pensando'){
+  [eyes[1],eyes[2]].forEach(c=>c.setAttribute('cy','47'));
+ }
+ return svg}
+function setRodolfo11(mood){
+ moodBig.innerHTML='';moodBig.dataset.mood=mood||'contento';
+ moodBig.style.minHeight='84px';
+ const wrap=document.createElement('span');
+ wrap.style.cssText='position:relative;display:inline-block;'
+  +(mood==='pensando'?'animation:sway 1s ease-in-out infinite alternate':'');
+ wrap.appendChild(rodolfoSVG11(mood));
+ if(mood==='pensando'||mood==='sorpresa'){
+  const o=document.createElement('span');
+  o.textContent=mood==='pensando'?'💭💧':'💫';
+  o.style.cssText='position:absolute;top:-6px;right:-34px;font-size:26px';
+  wrap.appendChild(o)}
+ moodBig.appendChild(wrap);
+ /* y la carita junto al último mensaje, igual */
+ const face=document.querySelector('.rodolfoFace');
+ if(face){face.innerHTML='';face.appendChild(rodolfoSVG11(mood))}}
+const oldRender11=renderRodolfo;
+renderRodolfo=function(){oldRender11();
+ [...$('rodolfoBtns').children].forEach(b=>{
+  const t=TOPICS.find(x=>x.q===b.textContent);if(!t)return;
+  const old=b.onclick;
+  b.onclick=()=>{old();setRodolfo11(t.mood||'contento')}})};
+TOPICS[5].mood='sorpresa';TOPICS[4].mood='contento';
+renderRodolfo();
+/* 6) Piñata sin estallidos: ni crece, ni gira, ni salta al golpearla. */
+hitPinata=function(){
+ pinataHits++;tone(180,audioCtx.currentTime,.2);
+ const p=$('pinata');if(!p)return;
+ p.textContent='🪅';p.style.fontSize='130px';p.style.transform='none';
+ if(pinataHits>=pinataNeed)breakPinata2()};
+/* 7) Vírgenes: participante DEBAJO del nombre de la virgen (en el reverso);
+      nada en el frente, que revelaría la asignación antes de voltear. */
+const oldDeal11=$('dealVirgins').onclick;
+$('dealVirgins').onclick=function(){oldDeal11();
+ [...$('vcards').children].forEach(d=>{
+  d.querySelectorAll('.vwho').forEach(e=>e.remove());
+  const back=d.querySelector('.vback');if(!back)return;
+  const who=back.querySelector('.who'),h3=back.querySelector('h3');
+  if(who&&h3&&who.previousElementSibling!==h3)h3.after(who)})};
+</script>
+
+<script>
+/* v11: sin villancicos, música se apaga, sin doble ventana, brindis sin ciclo */
+const carolCard=$('playCarol').closest('.card');
+carolCard.style.display='none';
+const ci=gameCards.indexOf(carolCard);
+if(ci>=0){gameCards.splice(ci,1);carolCard.parentElement.remove()}
+GAME_INFO.splice(2,1);
+function stopAllMusic(){try{clearInterval(musicTimer)}catch(e){}
+ try{clearInterval(bingoMusicTimer)}catch(e){}
+ try{giftMusicToggle(false)}catch(e){}}
+const oldNext11=nextGameScreen;
+nextGameScreen=function(){stopAllMusic();
+ const before=gameIdx;oldNext11();
+ if(gameIdx===2)startLoteriaTurns();
+ if(gameIdx===3)setupPinata();
+ if(gameIdx===4&&!brindisDone.size)setupBrindis()};
+const oldShow11=showStep;
+showStep=function(n){stopAllMusic();oldShow11(n)};
+/* brindis: listo no cicla */
+let brindisFinished=false;
+const oldMake11=$('makeToast').onclick;
+$('makeToast').onclick=()=>{if(brindisFinished)return;oldMake11();
+ const listo=$('brindisListo');
+ if(listo)listo.onclick=()=>{if(brindisFinished)return;brindisFinished=true;
+  listo.style.display='none';nextGameScreen()}};
+</script>
+
+<script>
+/* v12 vírgenes: participante debajo del nombre, forzado visual */
+const oldDeal12=$('dealVirgins').onclick;
+$('dealVirgins').onclick=function(){oldDeal12();
+ [...$('vcards').children].forEach(d=>{
+  const back=d.querySelector('.vback');if(!back)return;
+  back.style.display='flex';back.style.flexDirection='column';
+  const who=back.querySelector('.who'),h3=back.querySelector('h3');
+  if(h3)h3.style.order='1';
+  if(who){who.style.order='2';who.style.fontSize='20px';who.style.color='#fbbf24';who.style.fontWeight='800'}
+  back.querySelectorAll('.pray,.care,.why').forEach((e,i)=>e.style.order=String(3+i));
+ })};
+</script>
+
+<script>
+/* v13 piñata interactiva, intercambio lista/pausa, vírgenes grande, celebración */
+hitPinata=function(){
+ pinataHits++;
+ const p=$('pinata');if(!p)return;
+ p.textContent='🪅';p.style.transform='rotate('+(pinataHits%2?8:-8)+'deg)';
+ p.style.fontSize=(130+Math.floor(pinataHits/pinataNeed*3)*30)+'px';
+ const msg=document.createElement('div');msg.textContent='¡Golpe '+pinataHits+'!';
+ p.after(msg);setTimeout(()=>msg.remove(),700);
+ if(pinataHits>=pinataNeed)breakPinata2()};
+/* intercambio: lista grande, fin 10-15, pausa/continuar */
+let giftEndRound=10+Math.floor(Math.random()*6),giftPaused=false;
+giftStateTxt=function(){
+ $('giftState').innerHTML=giftPlayers.map((p,i)=>
+  '<div style="font-size:28px;line-height:1.6;text-align:left">• <b>'+p+'</b>: '+
+  (giftHold[i].length?giftHold[i].join(', '):'sin regalo 😅')+'</div>').join('')};
+const pauseBtn=document.createElement('button');pauseBtn.className='btn alt';
+pauseBtn.textContent='⏸ Parar';pauseBtn.style.fontSize='24px';
+$('giftRound').after(pauseBtn);
+pauseBtn.onclick=()=>{giftPaused=!giftPaused;
+ pauseBtn.textContent=giftPaused?'▶ Continuar':'⏸ Parar';
+ if(giftPaused)clearTimeout(giftTimer);
+ else giftTimer=setTimeout(()=>$('giftRound').click(),4000)};
+const oldGiftRound=$('giftRound').onclick;
+$('giftRound').onclick=()=>{if(giftPaused)return;oldGiftRound();
+ if(giftRoundN>=giftEndRound){clearTimeout(giftTimer);$('giftEnd').click()}};
+/* vírgenes texto completo centrado grande */
+const st13=document.createElement('style');
+st13.textContent='.vback{justify-content:center;text-align:center;overflow:hidden}'
+ +'.vcard.big .vback p{font-size:30px!important;line-height:1.6}'
+ +'.vcard.big .vback h3{font-size:44px}'
+ +'.vback p{font-size:15px;line-height:1.35}';
+document.head.appendChild(st13);
+/* celebración final */
+const celeb=document.createElement('section');celeb.id='celebView';celeb.className='view';
+celeb.innerHTML='<div class="card" style="text-align:center;position:relative;overflow:hidden;min-height:70vh">'
+ +'<div id="confetti" style="position:absolute;inset:0;pointer-events:none;font-size:34px"></div>'
+ +'<h2 style="font-size:48px">🎉 ¡Feliz posada! 🎉</h2>'
+ +'<div id="rodolfoDance" style="font-size:150px;animation:bounce .45s ease-in-out infinite alternate">🦌</div>'
+ +'<p style="font-size:30px">Gracias por celebrar juntos. ¡Que tengan una muy feliz Navidad!</p></div>';
+document.querySelector('main').appendChild(celeb);
+const conf=$('confetti');let confettiTxt='';
+for(let i=0;i<60;i++)confettiTxt+='🎊🎉✨🎈'[i%4]+' ';
+conf.textContent=confettiTxt;
+const celebBtn=document.createElement('button');celebBtn.className='btn gold';
+celebBtn.textContent='🎉 Celebración final';celebBtn.style.fontSize='26px';
+$('dealVirgins').after(celebBtn);
+celebBtn.onclick=()=>{document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+ celeb.classList.add('on');setMood('contento','¡a celebrar!')};
+</script>
+</body>
+</html>
